@@ -1,0 +1,16 @@
+tags
+/libopenqueue.a
+/test_openqueue
+/stress_openqueue
+/bench_openqueue
+/fuzz_openqueue
+*.o
+/build/
+/cmake-build-*/
+/.fuzz-corpus/
+/.tsan-build/
+crash-*
+leak-*
+timeout-*
+oom-*
+CMakeUserPresets.json
