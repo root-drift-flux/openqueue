@@ -13,8 +13,51 @@
 #error "openqueue requires an exact 64-bit unsigned integer type"
 #endif
 
+#ifdef OPENQUEUE_TESTING
+static int oq_test_failure_armed;
+static size_t oq_test_successes_left;
+
+void oq_test_fail_allocation_after(size_t successful_allocations)
+{
+    oq_test_failure_armed = 1;
+    oq_test_successes_left = successful_allocations;
+}
+
+void oq_test_allow_all_allocations(void)
+{
+    oq_test_failure_armed = 0;
+    oq_test_successes_left = 0;
+}
+
+static int oq_test_should_fail(void)
+{
+    if (!oq_test_failure_armed) {
+        return 0;
+    }
+    if (oq_test_successes_left == 0) {
+        oq_test_failure_armed = 0;
+        return 1;
+    }
+    oq_test_successes_left--;
+    return 0;
+}
+
+static void *oq_test_malloc(size_t size)
+{
+    return oq_test_should_fail() ? NULL : malloc(size);
+}
+
+static void oq_test_free(void *ptr)
+{
+    free(ptr);
+}
+
+#define OQ_MALLOC(size) oq_test_malloc(size)
+#define OQ_FREE(ptr) oq_test_free(ptr)
+#else
 #define OQ_MALLOC(size) malloc(size)
 #define OQ_FREE(ptr) free(ptr)
+#endif
 
 struct openqueue {
     void **slots;
