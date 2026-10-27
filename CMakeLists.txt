@@ -1,0 +1,51 @@
+cmake_minimum_required(VERSION 3.16)
+
+project(openqueue VERSION 1.0.0 LANGUAGES C)
+
+include(GNUInstallDirs)
+include(CMakePackageConfigHelpers)
+
+if(CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
+    set(OPENQUEUE_BUILD_TESTS_DEFAULT ON)
+else()
+    set(OPENQUEUE_BUILD_TESTS_DEFAULT OFF)
+endif()
+
+option(OPENQUEUE_BUILD_TESTS "Build the openqueue test suite" ${OPENQUEUE_BUILD_TESTS_DEFAULT})
+option(OPENQUEUE_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
+
+function(openqueue_enable_warnings target)
+    if(MSVC)
+        target_compile_options(${target} PRIVATE /W4)
+        if(OPENQUEUE_WARNINGS_AS_ERRORS)
+            target_compile_options(${target} PRIVATE /WX)
+        endif()
+    else()
+        target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
+        if(OPENQUEUE_WARNINGS_AS_ERRORS)
+            target_compile_options(${target} PRIVATE -Werror)
+        endif()
+    endif()
+endfunction()
+
+add_library(openqueue STATIC openqueue.c)
+add_library(openqueue::openqueue ALIAS openqueue)
+target_compile_features(openqueue PUBLIC c_std_11)
+target_include_directories(openqueue
+    PUBLIC
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
+)
+openqueue_enable_warnings(openqueue)
+
+if(OPENQUEUE_BUILD_TESTS)
+    enable_testing()
+
+    add_executable(test_openqueue tests/test_openqueue.c openqueue.c)
+    target_compile_features(test_openqueue PRIVATE c_std_11)
+    target_compile_definitions(test_openqueue PRIVATE OPENQUEUE_TESTING)
+    target_include_directories(test_openqueue PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    openqueue_enable_warnings(test_openqueue)
+    add_test(NAME openqueue_unit COMMAND test_openqueue)
+
+endif()
