@@ -13,6 +13,7 @@ endif()
 
 option(OPENQUEUE_BUILD_TESTS "Build the openqueue test suite" ${OPENQUEUE_BUILD_TESTS_DEFAULT})
 option(OPENQUEUE_BUILD_STRESS "Build the threaded stress harness" OFF)
+option(OPENQUEUE_BUILD_FUZZER "Build the libFuzzer harness (requires Clang)" OFF)
 option(OPENQUEUE_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
 
 function(openqueue_enable_warnings target)
@@ -62,4 +63,21 @@ if(OPENQUEUE_BUILD_TESTS)
                  COMMAND stress_openqueue 0x6d2b79f5 100000)
         set_tests_properties(openqueue_stress_alt_seed PROPERTIES TIMEOUT 120)
     endif()
+endif()
+
+
+if(OPENQUEUE_BUILD_FUZZER)
+    if(NOT CMAKE_C_COMPILER_ID MATCHES "Clang")
+        message(FATAL_ERROR "OPENQUEUE_BUILD_FUZZER requires Clang")
+    endif()
+    add_executable(fuzz_openqueue fuzz/fuzz_openqueue.c openqueue.c)
+    target_compile_features(fuzz_openqueue PRIVATE c_std_11)
+    target_include_directories(fuzz_openqueue PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_compile_options(fuzz_openqueue PRIVATE
+        -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer
+    )
+    target_link_options(fuzz_openqueue PRIVATE
+        -fsanitize=fuzzer,address,undefined
+    )
+    openqueue_enable_warnings(fuzz_openqueue)
 endif()
