@@ -21,6 +21,11 @@ TSAN_CC ?= gcc
 TSAN_CFLAGS ?= -std=c11 -Wall -Wextra -Wpedantic -O1 -g \
 	-fsanitize=thread -fno-omit-frame-pointer
 TSAN_BUILD_DIR ?= .tsan-build
+FUZZ_CC ?= clang
+FUZZ_CFLAGS ?= -std=c11 -Wall -Wextra -Wpedantic -g -O1 \
+	-fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer
+FUZZ_TIME ?= 5
+FUZZ_BUILD_CORPUS ?= .fuzz-corpus
 
 all: $(LIB_TARGET)
 
@@ -46,6 +51,15 @@ test: $(TEST_TARGET)
 
 stress: $(STRESS_TARGET)
 	./$(STRESS_TARGET) $(STRESS_ARGS)
+
+fuzz:
+	rm -rf $(FUZZ_BUILD_CORPUS)
+	mkdir -p $(FUZZ_BUILD_CORPUS)
+	cp fuzz/corpus/* $(FUZZ_BUILD_CORPUS)/
+	$(FUZZ_CC) $(CPPFLAGS) $(FUZZ_CFLAGS) $(WERROR_FLAGS) -I. \
+		fuzz/fuzz_openqueue.c openqueue.c -o fuzz_openqueue
+	./fuzz_openqueue $(FUZZ_BUILD_CORPUS) -max_total_time=$(FUZZ_TIME) \
+		-artifact_prefix=$(FUZZ_BUILD_CORPUS)/
 
 memcheck: $(TEST_TARGET)
 	valgrind --leak-check=full --error-exitcode=1 ./$(TEST_TARGET)
@@ -79,7 +93,8 @@ werror:
 	$(MAKE) WERROR=1 all test $(STRESS_TARGET)
 
 clean:
-	rm -f $(LIB_TARGET) $(LIB_OBJS) $(TEST_TARGET) $(STRESS_TARGET)
-	rm -rf $(TSAN_BUILD_DIR)
+	rm -f $(LIB_TARGET) $(LIB_OBJS) $(TEST_TARGET) $(STRESS_TARGET) \
+		fuzz_openqueue crash-* leak-* timeout-* oom-*
+	rm -rf $(FUZZ_BUILD_CORPUS) $(TSAN_BUILD_DIR)
 
-.PHONY: all test stress memcheck helgrind tsan sanitize werror clean
+.PHONY: all test stress fuzz memcheck helgrind tsan sanitize werror clean
