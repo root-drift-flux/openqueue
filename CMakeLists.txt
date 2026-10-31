@@ -39,6 +39,9 @@ target_include_directories(openqueue
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
         $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 )
+set_target_properties(openqueue PROPERTIES
+    PUBLIC_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/openqueue.h"
+)
 openqueue_enable_warnings(openqueue)
 
 if(OPENQUEUE_BUILD_TESTS)
@@ -94,3 +97,35 @@ if(OPENQUEUE_BUILD_FUZZER)
     )
     openqueue_enable_warnings(fuzz_openqueue)
 endif()
+
+install(TARGETS openqueue
+    EXPORT openqueueTargets
+    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+)
+
+set(OPENQUEUE_CMAKE_INSTALL_DIR "${CMAKE_INSTALL_LIBDIR}/cmake/openqueue")
+
+install(EXPORT openqueueTargets
+    FILE openqueueTargets.cmake
+    NAMESPACE openqueue::
+    DESTINATION ${OPENQUEUE_CMAKE_INSTALL_DIR}
+)
+
+configure_package_config_file(
+    cmake/openqueueConfig.cmake.in
+    "${CMAKE_CURRENT_BINARY_DIR}/openqueueConfig.cmake"
+    INSTALL_DESTINATION ${OPENQUEUE_CMAKE_INSTALL_DIR}
+)
+
+write_basic_package_version_file(
+    "${CMAKE_CURRENT_BINARY_DIR}/openqueueConfigVersion.cmake"
+    VERSION ${PROJECT_VERSION}
+    COMPATIBILITY SameMajorVersion
+)
+
+install(FILES
+    "${CMAKE_CURRENT_BINARY_DIR}/openqueueConfig.cmake"
+    "${CMAKE_CURRENT_BINARY_DIR}/openqueueConfigVersion.cmake"
+    DESTINATION ${OPENQUEUE_CMAKE_INSTALL_DIR}
+)
