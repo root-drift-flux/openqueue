@@ -17,6 +17,9 @@ LIB_TARGET = libopenqueue.a
 LIB_OBJS = openqueue.o
 TEST_TARGET = test_openqueue
 STRESS_TARGET = stress_openqueue
+BENCH_TARGET = bench_openqueue
+BENCH_CFLAGS ?= -std=c11 -Wall -Wextra -Wpedantic -O2 -g
+BENCH_RUNS ?= 5
 TSAN_CC ?= gcc
 TSAN_CFLAGS ?= -std=c11 -Wall -Wextra -Wpedantic -O1 -g \
 	-fsanitize=thread -fno-omit-frame-pointer
@@ -46,11 +49,20 @@ $(STRESS_TARGET): $(LIB_TARGET) tests/stress_openqueue.c platform_thread.c \
 		tests/stress_openqueue.c platform_thread.c $(LIB_TARGET) -o $@ \
 		$(LDFLAGS) $(THREAD_FLAGS) $(LDLIBS)
 
+$(BENCH_TARGET): bench/bench_openqueue.c openqueue.c openqueue.h \
+		openqueue_atomic.h platform_thread.c platform_thread.h
+	$(CC) $(CPPFLAGS) $(BENCH_CFLAGS) $(WERROR_FLAGS) -I. \
+		bench/bench_openqueue.c openqueue.c platform_thread.c -o $@ \
+		$(LDFLAGS) $(THREAD_FLAGS) $(LDLIBS)
+
 test: $(TEST_TARGET)
 	./$(TEST_TARGET)
 
 stress: $(STRESS_TARGET)
 	./$(STRESS_TARGET) $(STRESS_ARGS)
+
+bench: $(BENCH_TARGET)
+	./$(BENCH_TARGET) $(BENCH_RUNS)
 
 fuzz:
 	rm -rf $(FUZZ_BUILD_CORPUS)
@@ -90,11 +102,11 @@ sanitize:
 
 werror:
 	$(MAKE) clean
-	$(MAKE) WERROR=1 all test $(STRESS_TARGET)
+	$(MAKE) WERROR=1 all test $(STRESS_TARGET) $(BENCH_TARGET)
 
 clean:
 	rm -f $(LIB_TARGET) $(LIB_OBJS) $(TEST_TARGET) $(STRESS_TARGET) \
-		fuzz_openqueue crash-* leak-* timeout-* oom-*
+		$(BENCH_TARGET) fuzz_openqueue crash-* leak-* timeout-* oom-*
 	rm -rf $(FUZZ_BUILD_CORPUS) $(TSAN_BUILD_DIR)
 
-.PHONY: all test stress fuzz memcheck helgrind tsan sanitize werror clean
+.PHONY: all test stress bench fuzz memcheck helgrind tsan sanitize werror clean
