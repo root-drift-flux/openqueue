@@ -5,6 +5,8 @@ CPPFLAGS ?=
 LDFLAGS ?=
 LDLIBS ?=
 THREAD_FLAGS ?= -pthread
+CLANG_FORMAT ?= clang-format
+CLANG_TIDY ?= clang-tidy
 WERROR ?= 0
 
 ifeq ($(WERROR),1)
@@ -12,6 +14,11 @@ WERROR_FLAGS = -Werror
 else
 WERROR_FLAGS =
 endif
+
+FORMAT_SOURCES = openqueue.c openqueue.h openqueue_atomic.h \
+	openqueue_internal.h platform_thread.c platform_thread.h \
+	tests/test_openqueue.c tests/stress_openqueue.c \
+	fuzz/fuzz_openqueue.c bench/bench_openqueue.c
 
 LIB_TARGET = libopenqueue.a
 LIB_OBJS = openqueue.o
@@ -100,6 +107,21 @@ sanitize:
 		LDFLAGS="-fsanitize=address,undefined" test stress
 	$(MAKE) clean
 
+format:
+	$(CLANG_FORMAT) -i $(FORMAT_SOURCES)
+
+format-check:
+	$(CLANG_FORMAT) --dry-run --Werror $(FORMAT_SOURCES)
+
+tidy:
+	$(CLANG_TIDY) -quiet openqueue.c -- $(CPPFLAGS) $(CFLAGS) -I.
+	$(CLANG_TIDY) -quiet platform_thread.c -- $(CPPFLAGS) $(CFLAGS) -I.
+	$(CLANG_TIDY) -quiet tests/test_openqueue.c -- $(CPPFLAGS) $(CFLAGS) \
+		-DOPENQUEUE_TESTING -I.
+	$(CLANG_TIDY) -quiet tests/stress_openqueue.c -- $(CPPFLAGS) $(CFLAGS) -I.
+	$(CLANG_TIDY) -quiet fuzz/fuzz_openqueue.c -- $(CPPFLAGS) $(CFLAGS) -I.
+	$(CLANG_TIDY) -quiet bench/bench_openqueue.c -- $(CPPFLAGS) $(CFLAGS) -I.
+
 werror:
 	$(MAKE) clean
 	$(MAKE) WERROR=1 all test $(STRESS_TARGET) $(BENCH_TARGET)
@@ -109,4 +131,5 @@ clean:
 		$(BENCH_TARGET) fuzz_openqueue crash-* leak-* timeout-* oom-*
 	rm -rf $(FUZZ_BUILD_CORPUS) $(TSAN_BUILD_DIR)
 
-.PHONY: all test stress bench fuzz memcheck helgrind tsan sanitize werror clean
+.PHONY: all test stress bench fuzz memcheck helgrind tsan sanitize format \
+	format-check tidy werror clean
