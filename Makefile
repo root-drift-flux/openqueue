@@ -19,7 +19,7 @@ FORMAT_SOURCES = openqueue.c openqueue.h openqueue_atomic.h \
 	openqueue_internal.h platform_thread.c platform_thread.h \
 	tests/test_openqueue.c tests/stress_openqueue.c \
 	fuzz/fuzz_openqueue.c bench/bench_openqueue.c \
-	tests/package/main.c tests/package/main.cpp
+	tests/package/main.c tests/package/main.cpp examples/basic.c
 
 LIB_TARGET = libopenqueue.a
 LIB_OBJS = openqueue.o
