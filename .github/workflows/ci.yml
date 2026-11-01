@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            compiler: gcc
+            configure_args: -DCMAKE_C_COMPILER=gcc
+          - os: ubuntu-latest
+            compiler: clang
+            configure_args: -DCMAKE_C_COMPILER=clang
+          # Use the Intel runner pool to avoid arm64 capacity queues.
+          - os: macos-15-intel
+            compiler: clang
+            configure_args: -DCMAKE_C_COMPILER=clang
+          - os: windows-latest
+            compiler: msvc
+            configure_args: ""
+    runs-on: ${{ matrix.os }}
+    name: ${{ matrix.os }} (${{ matrix.compiler }})
+    steps:
+      - uses: actions/checkout@v7
+      - name: Configure
+        run: cmake -S . -B build ${{ matrix.configure_args }} -DCMAKE_BUILD_TYPE=Release -DOPENQUEUE_BUILD_TESTS=ON -DOPENQUEUE_BUILD_STRESS=ON -DOPENQUEUE_BUILD_BENCHMARKS=ON -DOPENQUEUE_WARNINGS_AS_ERRORS=ON
+      - name: Build
+        run: cmake --build build --config Release
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
