@@ -18,7 +18,8 @@ endif
 FORMAT_SOURCES = openqueue.c openqueue.h openqueue_atomic.h \
 	openqueue_internal.h platform_thread.c platform_thread.h \
 	tests/test_openqueue.c tests/stress_openqueue.c \
-	fuzz/fuzz_openqueue.c bench/bench_openqueue.c
+	fuzz/fuzz_openqueue.c bench/bench_openqueue.c \
+	tests/package/main.c tests/package/main.cpp
 
 LIB_TARGET = libopenqueue.a
 LIB_OBJS = openqueue.o
@@ -27,15 +28,15 @@ STRESS_TARGET = stress_openqueue
 BENCH_TARGET = bench_openqueue
 BENCH_CFLAGS ?= -std=c11 -Wall -Wextra -Wpedantic -O2 -g
 BENCH_RUNS ?= 5
-TSAN_CC ?= gcc
-TSAN_CFLAGS ?= -std=c11 -Wall -Wextra -Wpedantic -O1 -g \
-	-fsanitize=thread -fno-omit-frame-pointer
-TSAN_BUILD_DIR ?= .tsan-build
 FUZZ_CC ?= clang
 FUZZ_CFLAGS ?= -std=c11 -Wall -Wextra -Wpedantic -g -O1 \
 	-fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer
 FUZZ_TIME ?= 5
 FUZZ_BUILD_CORPUS ?= .fuzz-corpus
+TSAN_CC ?= gcc
+TSAN_CFLAGS ?= -std=c11 -Wall -Wextra -Wpedantic -O1 -g \
+	-fsanitize=thread -fno-omit-frame-pointer
+TSAN_BUILD_DIR ?= .tsan-build
 
 all: $(LIB_TARGET)
 
@@ -121,6 +122,8 @@ tidy:
 	$(CLANG_TIDY) -quiet tests/stress_openqueue.c -- $(CPPFLAGS) $(CFLAGS) -I.
 	$(CLANG_TIDY) -quiet fuzz/fuzz_openqueue.c -- $(CPPFLAGS) $(CFLAGS) -I.
 	$(CLANG_TIDY) -quiet bench/bench_openqueue.c -- $(CPPFLAGS) $(CFLAGS) -I.
+	$(CLANG_TIDY) -quiet tests/package/main.c -- $(CPPFLAGS) $(CFLAGS) -I.
+	$(CLANG_TIDY) -quiet tests/package/main.cpp -- -std=c++11 -I.
 
 werror:
 	$(MAKE) clean
