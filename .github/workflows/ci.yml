@@ -60,3 +60,29 @@ jobs:
         run: cmake --build build --config Debug
       - name: Test
         run: ctest --test-dir build -C Debug -R "openqueue_(unit|stress)" --output-on-failure
+
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_C_COMPILER=gcc -DCMAKE_BUILD_TYPE=Debug -DOPENQUEUE_BUILD_TESTS=ON -DOPENQUEUE_BUILD_STRESS=ON -DCMAKE_C_FLAGS="--coverage -O0" -DCMAKE_EXE_LINKER_FLAGS="--coverage"
+      - name: Build and test
+        run: |
+          cmake --build build --config Debug
+          ctest --test-dir build -C Debug --output-on-failure
+      - name: Generate coverage reports
+        run: |
+          mkdir -p coverage/internal coverage/library
+          mapfile -t internal_notes < <(find build/CMakeFiles/test_openqueue.dir -type f -name 'openqueue.c.gcno')
+          mapfile -t library_notes < <(find build/CMakeFiles/openqueue.dir -type f -name 'openqueue.c.gcno')
+          if [ "${#internal_notes[@]}" -ne 1 ] || [ "${#library_notes[@]}" -ne 1 ]; then
+            echo "expected exactly one internal and one library openqueue.c.gcno" >&2
+            exit 1
+          fi
+          (cd coverage/internal && gcov -b -c "$GITHUB_WORKSPACE/${internal_notes[0]}")
+          (cd coverage/library && gcov -b -c "$GITHUB_WORKSPACE/${library_notes[0]}")
+      - uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: coverage/
