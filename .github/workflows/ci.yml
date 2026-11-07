@@ -128,3 +128,16 @@ jobs:
           cmake --build consumer-build --config Release
           ./consumer-build/openqueue_c_consumer
           ./consumer-build/openqueue_cpp_consumer
+
+  linux-32-bit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install 32-bit toolchain
+        run: sudo apt-get update && sudo apt-get install -y gcc-multilib
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DOPENQUEUE_BUILD_TESTS=ON -DOPENQUEUE_BUILD_STRESS=ON -DCMAKE_C_FLAGS=-m32 -DCMAKE_EXE_LINKER_FLAGS=-m32
+      - name: Build
+        run: cmake --build build --config Release
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
