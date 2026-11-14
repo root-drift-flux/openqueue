@@ -15,9 +15,10 @@ The unit test includes `openqueue_internal.h`, is built with `NDEBUG` undefined,
 - Allocation-failure cleanup: every failure point in `oq_create` is injected and the output pointer is checked
 - `NULL` arguments for every public function
 - FIFO order, `NULL` as a queued value, and full and empty statuses that leave the output pointer unchanged
-- Wraparound for capacities 2, 4, and 64 over many rounds
+- Ring wraparound for capacities 2, 4, and 64 over many rounds
+- Counter wraparound: a test-only hook sets both counters of an empty queue to `SIZE_MAX - k`, with `k` set to 0, 1, capacity / 2, and capacity - 1. For capacities 2, 4, and 64, three fill and drain rounds check FIFO order, `OQ_FULL`, `OQ_EMPTY`, and `oq_size` at each step across the wrap. The hook is compiled only with `OPENQUEUE_TESTING`, so it is absent from the library.
 - `oq_size` after each operation in a single-threaded sequence
-- A seeded reference-model test with a 64-slot model and 20,000 steps per seed, run for four seeds
+- A seeded reference-model test with a 64-slot model and 20,000 steps per seed, run for four seeds, each from counter value 0 and from `SIZE_MAX - 7`
 
 Run with `make test` or `ctest -R openqueue_unit`. Running `./test_openqueue` directly takes no arguments.
 

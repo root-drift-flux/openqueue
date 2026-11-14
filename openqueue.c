@@ -230,3 +230,16 @@ size_t oq_size(const openqueue *queue)
     }
     return size;
 }
+
+#ifdef OPENQUEUE_TESTING
+/*
+ * Test-only: sets both counters of an empty queue to value so tests can start
+ * near SIZE_MAX. The caller must not run this concurrently with a producer or
+ * consumer.
+ */
+void oq_test_set_counters(openqueue *queue, size_t value)
+{
+    oq_atomic_init_size(&queue->head, value);
+    oq_atomic_init_size(&queue->tail, value);
+}
+#endif

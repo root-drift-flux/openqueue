@@ -270,6 +270,48 @@ static void test_wrap_around(void)
     }
 }
 
+static void test_counter_wrap_near_max(void)
+{
+    static const size_t capacities[] = { 2, 4, 64 };
+
+    for (size_t c = 0; c < sizeof(capacities) / sizeof(capacities[0]); c++) {
+        size_t capacity = capacities[c];
+        /* Each offset is below capacity, so the counters cross SIZE_MAX. */
+        size_t offsets[] = { 0, 1, capacity / 2, capacity - 1 };
+
+        for (size_t o = 0; o < sizeof(offsets) / sizeof(offsets[0]); o++) {
+            openqueue *queue = NULL;
+            assert(oq_create(capacity, &queue) == OQ_OK);
+            oq_test_set_counters(queue, SIZE_MAX - offsets[o]);
+            assert(oq_size(queue) == 0);
+
+            for (size_t round = 0; round < 3; round++) {
+                void *sentinel = payload(127);
+                void *out = sentinel;
+                assert(oq_try_pop(queue, &out) == OQ_EMPTY);
+                assert(out == sentinel);
+                assert(oq_size(queue) == 0);
+
+                for (size_t i = 0; i < capacity; i++) {
+                    void *item = payload(round * capacity + i);
+                    assert(oq_try_push(queue, item) == OQ_OK);
+                    assert(oq_size(queue) == i + 1);
+                }
+                assert(oq_try_push(queue, payload(127)) == OQ_FULL);
+                assert(oq_size(queue) == capacity);
+
+                for (size_t i = 0; i < capacity; i++) {
+                    void *item = NULL;
+                    assert(oq_try_pop(queue, &item) == OQ_OK);
+                    assert(item == payload(round * capacity + i));
+                    assert(oq_size(queue) == capacity - i - 1);
+                }
+            }
+            oq_destroy(queue);
+        }
+    }
+}
+
 static void test_size_snapshot_single_thread(void)
 {
     openqueue *queue = NULL;
@@ -299,7 +341,7 @@ static void test_size_snapshot_single_thread(void)
     oq_destroy(queue);
 }
 
-static void test_random_model(uint32_t seed)
+static void test_random_model(uint32_t seed, size_t counter_start)
 {
     enum { MODEL_CAPACITY = 64, STEPS = 20000 };
     void *model[MODEL_CAPACITY];
@@ -309,6 +351,7 @@ static void test_random_model(uint32_t seed)
     openqueue *queue = NULL;
     REQUIRE(oq_create(MODEL_CAPACITY, &queue) == OQ_OK);
     REQUIRE(oq_capacity(queue) == MODEL_CAPACITY);
+    oq_test_set_counters(queue, counter_start);
 
     uint32_t state = seed;
     for (int step = 0; step < STEPS; step++) {
@@ -377,14 +420,19 @@ int main(void)
     test_push_pop_fifo_and_null();
     test_single_null_item();
     test_wrap_around();
+    test_counter_wrap_near_max();
     test_size_snapshot_single_thread();
 
     static const uint32_t seeds[] = { UINT32_C(0x6d2b79f5),
                                       UINT32_C(0x1b873593),
                                       UINT32_C(0x85ebca6b),
                                       UINT32_C(0x9e3779b9) };
+    static const size_t counter_starts[] = { 0, SIZE_MAX - 7 };
     for (size_t i = 0; i < sizeof(seeds) / sizeof(seeds[0]); i++) {
-        test_random_model(seeds[i]);
+        for (size_t s = 0;
+             s < sizeof(counter_starts) / sizeof(counter_starts[0]); s++) {
+            test_random_model(seeds[i], counter_starts[s]);
+        }
     }
 
     puts("all openqueue tests passed");
