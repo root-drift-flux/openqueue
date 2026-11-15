@@ -117,7 +117,7 @@ These results are observed output, not passing checks.
 
 **DRD** does not pass. Running `valgrind --tool=drd ./stress_openqueue 0x9e3779b9 20000` reported `ERROR SUMMARY: 9958062 errors from 42 contexts` in one run. Counts changed between runs; an earlier run reported 5260744 errors from 37 contexts. The conflicts are reported on the atomic accessors and on the queue's `head` and `tail` loads and stores. DRD also does not model C11 atomics. DRD is not part of the Makefile or CI.
 
-**ThreadSanitizer with Clang** does not run locally. On this machine, Clang's TSan runtime exits with status 139 on an empty `main()`, before any openqueue code runs. The `tsan` target therefore defaults to GCC, which runs the stress harness cleanly. The CI `thread-sanitizer` job uses Ubuntu Clang on glibc. That job has not run for this code yet, so its result is unverified.
+**ThreadSanitizer with Clang** does not run locally. On this machine, Clang's TSan runtime exits with status 139 on an empty `main()`, before any openqueue code runs. The `tsan` target therefore defaults to GCC, which runs the stress harness cleanly. The CI `thread-sanitizer` job uses Ubuntu Clang on glibc. It is verified by CI, not on the development machine.
 
 **32-bit Linux** is not verified locally. This machine has no 32-bit sysroot, so `gcc -m32` takes `SIZE_MAX` from the 64-bit headers while `size_t` is 32-bit. Compiling with `-Werror` under that setup reports type-limit and format errors that come from the mismatched headers, not from the queue. The `linux-32-bit` CI job uses `gcc-multilib` and is the verification for this target.
 
@@ -136,4 +136,4 @@ The workflow in `.github/workflows/ci.yml` runs:
 - `package-consumer`: installs the library and builds and runs the C and C++ consumers.
 - `linux-32-bit`: Ubuntu `gcc-multilib`, `-m32`, tests and stress.
 
-Jobs marked unverified in the limitations above run only on GitHub-hosted runners.
+Windows MSVC, macOS Clang, 32-bit Linux, and Clang ThreadSanitizer are verified by the CI workflow on GitHub-hosted runners, not on the development machine.

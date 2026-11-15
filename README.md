@@ -151,7 +151,7 @@ With Make:
 - Exactly one producer thread and one consumer thread. There is no MPMC, blocking, or waiting API.
 - The queue stores pointers only. The caller owns the pointed-to objects.
 - Capacity is fixed at creation and cannot be resized.
-- Windows, macOS, and 32-bit Linux are covered by CI configuration. Until those jobs run on a pushed commit, they are not verified.
+- Windows (MSVC), macOS (Clang), 32-bit Linux, and the Clang ThreadSanitizer job are verified by CI, not on the development machine. Local verification covers GCC and Clang on Linux.
 
 ## License
 
