@@ -105,7 +105,7 @@ Stale reads only make the result conservative. A producer that reads a stale `ta
 
 ## Atomics adapter
 
-`openqueue_atomic.h` is an internal header that is not installed. It provides three operations on a `size_t` counter: initialization, relaxed load (`oq_atomic_load_relaxed`), acquire load, and release store.
+`openqueue_atomic.h` is an internal header that is not installed. It provides four operations on a `size_t` counter: initialization (`oq_atomic_init_size`), relaxed load (`oq_atomic_load_relaxed`), acquire load (`oq_atomic_load_acquire`), and release store (`oq_atomic_store_release`).
 
 - GCC and Clang use `<stdatomic.h>` with `_Atomic size_t` and the matching `memory_order` values.
 - C11 atomics are not available in every MSVC configuration, so the MSVC branch uses Interlocked intrinsics: `_InterlockedExchange` for stores and `_InterlockedCompareExchange` with zero for loads. Those are full barriers, which are stronger than the acquire and release operations required, so the ordering argument above still holds. The 64-bit and 32-bit MSVC branches are selected by the pointer width.
