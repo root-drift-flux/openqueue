@@ -312,6 +312,30 @@ static void test_counter_wrap_near_max(void)
     }
 }
 
+static void test_destroy_leaves_items_owned_by_caller(void)
+{
+    int *first = malloc(sizeof(*first));
+    int *second = malloc(sizeof(*second));
+    assert(first != NULL && second != NULL);
+    *first = 11;
+    *second = 22;
+
+    openqueue *queue = NULL;
+    assert(oq_create(4, &queue) == OQ_OK);
+    assert(oq_try_push(queue, first) == OQ_OK);
+    assert(oq_try_push(queue, second) == OQ_OK);
+    oq_destroy(queue);
+
+    /*
+     * The queue never owns the items, so destroy must not free them. If it
+     * did, these reads and the free below are use-after-free or double-free
+     * errors under AddressSanitizer or Valgrind.
+     */
+    assert(*first == 11 && *second == 22);
+    free(first);
+    free(second);
+}
+
 static void test_size_snapshot_single_thread(void)
 {
     openqueue *queue = NULL;
@@ -421,6 +445,7 @@ int main(void)
     test_single_null_item();
     test_wrap_around();
     test_counter_wrap_near_max();
+    test_destroy_leaves_items_owned_by_caller();
     test_size_snapshot_single_thread();
 
     static const uint32_t seeds[] = { UINT32_C(0x6d2b79f5),
