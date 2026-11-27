@@ -30,10 +30,10 @@ static void *payload(size_t index)
 }
 
 /* Builds an out-of-range status value without casting an invalid enum. */
-static oq_status unknown_status(void)
+static enum oq_status unknown_status(void)
 {
     unsigned value = 99;
-    oq_status status = OQ_OK;
+    enum oq_status status = OQ_OK;
     memcpy(&status, &value, sizeof(status));
     return status;
 }
@@ -63,13 +63,13 @@ static void test_status_strings(void)
 
 static void test_create_invalid_arguments(void)
 {
-    openqueue *queue = (openqueue *)&queue;
+    struct openqueue *queue = (struct openqueue *)&queue;
     assert(oq_create(4, NULL) == OQ_INVALID_ARGUMENT);
 
     assert(oq_create(0, &queue) == OQ_INVALID_ARGUMENT);
     assert(queue == NULL);
 
-    queue = (openqueue *)&queue;
+    queue = (struct openqueue *)&queue;
     assert(oq_create(1, &queue) == OQ_INVALID_ARGUMENT);
     assert(queue == NULL);
 
@@ -92,7 +92,7 @@ static void test_capacity_rounding(void)
     };
 
     for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
-        openqueue *queue = NULL;
+        struct openqueue *queue = NULL;
         assert(oq_create(cases[i].requested, &queue) == OQ_OK);
         assert(queue != NULL);
         assert(oq_capacity(queue) == cases[i].actual);
@@ -106,15 +106,15 @@ static void test_capacity_rounding(void)
 
 static void test_capacity_overflow(void)
 {
-    openqueue *queue = (openqueue *)&queue;
+    struct openqueue *queue = (struct openqueue *)&queue;
     assert(oq_create(SIZE_MAX, &queue) == OQ_CAPACITY_OVERFLOW);
     assert(queue == NULL);
 
-    queue = (openqueue *)&queue;
+    queue = (struct openqueue *)&queue;
     assert(oq_create(SIZE_MAX / 2 + 2, &queue) == OQ_CAPACITY_OVERFLOW);
     assert(queue == NULL);
 
-    queue = (openqueue *)&queue;
+    queue = (struct openqueue *)&queue;
     assert(oq_create(SIZE_MAX / 4, &queue) == OQ_CAPACITY_OVERFLOW);
     assert(queue == NULL);
 }
@@ -124,8 +124,8 @@ static void test_allocation_failure_cleanup(void)
     unsigned failures = 0;
     for (size_t fail_after = 0; fail_after < 8; fail_after++) {
         oq_test_fail_allocation_after(fail_after);
-        openqueue *queue = NULL;
-        oq_status status = oq_create(4, &queue);
+        struct openqueue *queue = NULL;
+        enum oq_status status = oq_create(4, &queue);
         oq_test_allow_all_allocations();
 
         if (status == OQ_OK) {
@@ -141,7 +141,7 @@ static void test_allocation_failure_cleanup(void)
     assert(failures == 2);
 
     oq_test_allow_all_allocations();
-    openqueue *queue = NULL;
+    struct openqueue *queue = NULL;
     assert(oq_create(4, &queue) == OQ_OK);
     assert(queue != NULL);
     oq_destroy(queue);
@@ -156,7 +156,7 @@ static void test_null_arguments(void)
     assert(oq_try_pop(NULL, &out) == OQ_INVALID_ARGUMENT);
     assert(out == payload(0));
 
-    openqueue *queue = NULL;
+    struct openqueue *queue = NULL;
     assert(oq_create(4, &queue) == OQ_OK);
     assert(oq_try_pop(queue, NULL) == OQ_INVALID_ARGUMENT);
     assert(oq_try_push(queue, payload(1)) == OQ_OK);
@@ -170,7 +170,7 @@ static void test_null_arguments(void)
 
 static void test_push_pop_fifo_and_null(void)
 {
-    openqueue *queue = NULL;
+    struct openqueue *queue = NULL;
     assert(oq_create(4, &queue) == OQ_OK);
 
     void *out = payload(0);
@@ -219,7 +219,7 @@ static void test_push_pop_fifo_and_null(void)
 
 static void test_single_null_item(void)
 {
-    openqueue *queue = NULL;
+    struct openqueue *queue = NULL;
     assert(oq_create(2, &queue) == OQ_OK);
     assert(oq_try_push(queue, NULL) == OQ_OK);
     assert(oq_size(queue) == 1);
@@ -238,7 +238,7 @@ static void test_wrap_around(void)
     static const size_t capacities[] = { 2, 4, 64 };
 
     for (size_t c = 0; c < sizeof(capacities) / sizeof(capacities[0]); c++) {
-        openqueue *queue = NULL;
+        struct openqueue *queue = NULL;
         assert(oq_create(capacities[c], &queue) == OQ_OK);
         size_t capacity = oq_capacity(queue);
         assert(capacity == capacities[c]);
@@ -280,7 +280,7 @@ static void test_counter_wrap_near_max(void)
         size_t offsets[] = { 0, 1, capacity / 2, capacity - 1 };
 
         for (size_t o = 0; o < sizeof(offsets) / sizeof(offsets[0]); o++) {
-            openqueue *queue = NULL;
+            struct openqueue *queue = NULL;
             assert(oq_create(capacity, &queue) == OQ_OK);
             oq_test_set_counters(queue, SIZE_MAX - offsets[o]);
             assert(oq_size(queue) == 0);
@@ -320,7 +320,7 @@ static void test_destroy_leaves_items_owned_by_caller(void)
     *first = 11;
     *second = 22;
 
-    openqueue *queue = NULL;
+    struct openqueue *queue = NULL;
     assert(oq_create(4, &queue) == OQ_OK);
     assert(oq_try_push(queue, first) == OQ_OK);
     assert(oq_try_push(queue, second) == OQ_OK);
@@ -338,7 +338,7 @@ static void test_destroy_leaves_items_owned_by_caller(void)
 
 static void test_size_snapshot_single_thread(void)
 {
-    openqueue *queue = NULL;
+    struct openqueue *queue = NULL;
     assert(oq_create(8, &queue) == OQ_OK);
     assert(oq_size(queue) == 0);
 
@@ -372,7 +372,7 @@ static void test_random_model(uint32_t seed, size_t counter_start)
     size_t model_count = 0;
 
     current_seed = seed;
-    openqueue *queue = NULL;
+    struct openqueue *queue = NULL;
     REQUIRE(oq_create(MODEL_CAPACITY, &queue) == OQ_OK);
     REQUIRE(oq_capacity(queue) == MODEL_CAPACITY);
     oq_test_set_counters(queue, counter_start);
@@ -385,7 +385,7 @@ static void test_random_model(uint32_t seed, size_t counter_start)
             void *item = (next_random(&state) % 11 == 0)
                              ? NULL
                              : payload(next_random(&state));
-            oq_status status = oq_try_push(queue, item);
+            enum oq_status status = oq_try_push(queue, item);
             if (model_count < MODEL_CAPACITY) {
                 REQUIRE(status == OQ_OK);
                 model[model_count++] = item;
@@ -395,7 +395,7 @@ static void test_random_model(uint32_t seed, size_t counter_start)
         } else if (operation < 9) {
             void *sentinel = payload(127);
             void *out = sentinel;
-            oq_status status = oq_try_pop(queue, &out);
+            enum oq_status status = oq_try_pop(queue, &out);
             if (model_count == 0) {
                 REQUIRE(status == OQ_EMPTY);
                 REQUIRE(out == sentinel);

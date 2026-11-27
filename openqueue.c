@@ -71,7 +71,7 @@ struct openqueue {
     unsigned char consumer_padding[64];
 };
 
-static oq_status round_capacity(size_t requested_capacity, size_t *out_capacity)
+static enum oq_status round_capacity(size_t requested_capacity, size_t *out_capacity)
 {
     size_t capacity = 2;
 
@@ -90,7 +90,7 @@ static oq_status round_capacity(size_t requested_capacity, size_t *out_capacity)
     return OQ_OK;
 }
 
-const char *oq_status_string(oq_status status)
+const char *oq_status_string(enum oq_status status)
 {
     switch (status) {
     case OQ_OK:
@@ -110,7 +110,7 @@ const char *oq_status_string(oq_status status)
     }
 }
 
-oq_status oq_create(size_t requested_capacity, openqueue **out_queue)
+enum oq_status oq_create(size_t requested_capacity, struct openqueue **out_queue)
 {
     if (out_queue == NULL) {
         return OQ_INVALID_ARGUMENT;
@@ -121,12 +121,12 @@ oq_status oq_create(size_t requested_capacity, openqueue **out_queue)
     }
 
     size_t capacity = 0;
-    oq_status status = round_capacity(requested_capacity, &capacity);
+    enum oq_status status = round_capacity(requested_capacity, &capacity);
     if (status != OQ_OK) {
         return status;
     }
 
-    openqueue *queue = OQ_MALLOC(sizeof(*queue));
+    struct openqueue *queue = OQ_MALLOC(sizeof(*queue));
     if (queue == NULL) {
         return OQ_OUT_OF_MEMORY;
     }
@@ -146,7 +146,7 @@ oq_status oq_create(size_t requested_capacity, openqueue **out_queue)
     return OQ_OK;
 }
 
-void oq_destroy(openqueue *queue)
+void oq_destroy(struct openqueue *queue)
 {
     if (queue == NULL) {
         return;
@@ -155,7 +155,7 @@ void oq_destroy(openqueue *queue)
     OQ_FREE(queue);
 }
 
-oq_status oq_try_push(openqueue *queue, void *item)
+enum oq_status oq_try_push(struct openqueue *queue, void *item)
 {
     if (queue == NULL) {
         return OQ_INVALID_ARGUMENT;
@@ -179,7 +179,7 @@ oq_status oq_try_push(openqueue *queue, void *item)
     return OQ_OK;
 }
 
-oq_status oq_try_pop(openqueue *queue, void **out_item)
+enum oq_status oq_try_pop(struct openqueue *queue, void **out_item)
 {
     if (queue == NULL || out_item == NULL) {
         return OQ_INVALID_ARGUMENT;
@@ -203,7 +203,7 @@ oq_status oq_try_pop(openqueue *queue, void **out_item)
     return OQ_OK;
 }
 
-size_t oq_capacity(const openqueue *queue)
+size_t oq_capacity(const struct openqueue *queue)
 {
     if (queue == NULL) {
         return 0;
@@ -211,7 +211,7 @@ size_t oq_capacity(const openqueue *queue)
     return queue->capacity;
 }
 
-size_t oq_size(const openqueue *queue)
+size_t oq_size(const struct openqueue *queue)
 {
     if (queue == NULL) {
         return 0;
@@ -237,7 +237,7 @@ size_t oq_size(const openqueue *queue)
  * near SIZE_MAX. The caller must not run this concurrently with a producer or
  * consumer.
  */
-void oq_test_set_counters(openqueue *queue, size_t value)
+void oq_test_set_counters(struct openqueue *queue, size_t value)
 {
     oq_atomic_init_size(&queue->head, value);
     oq_atomic_init_size(&queue->tail, value);

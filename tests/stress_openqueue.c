@@ -31,7 +31,7 @@ static void stress_fail(const char *message, const char *file, int line)
     } while (0)
 
 typedef struct {
-    openqueue *queue;
+    struct openqueue *queue;
     void **payloads;
     size_t operations;
     uint32_t seed;
@@ -79,7 +79,7 @@ static void producer_thread(void *argument)
         void *item = expected_item(context, i);
         size_t retries = 0;
         for (;;) {
-            oq_status status = oq_try_push(context->queue, item);
+            enum oq_status status = oq_try_push(context->queue, item);
             if (status == OQ_OK) {
                 break;
             }
@@ -108,7 +108,7 @@ static void consumer_thread(void *argument)
         void *item = NULL;
         size_t retries = 0;
         for (;;) {
-            oq_status status = oq_try_pop(context->queue, &item);
+            enum oq_status status = oq_try_pop(context->queue, &item);
             if (status == OQ_OK) {
                 break;
             }
@@ -141,7 +141,7 @@ static void consumer_thread(void *argument)
     CHECK(oq_size(context->queue) == 0);
 }
 
-static void run_phase(openqueue *queue, void **payloads, size_t operations,
+static void run_phase(struct openqueue *queue, void **payloads, size_t operations,
                       uint32_t seed, size_t capacity, int null_pattern,
                       const char *phase)
 {
@@ -245,7 +245,7 @@ int main(int argc, char **argv)
     static const size_t capacities[] = { 2, 4, 64, 1024 };
     for (size_t i = 0; i < sizeof(capacities) / sizeof(capacities[0]); i++) {
         size_t capacity = capacities[i];
-        openqueue *queue = NULL;
+        struct openqueue *queue = NULL;
         if (oq_create(capacity, &queue) != OQ_OK) {
             fprintf(stderr,
                     "stress test failed (seed 0x%08" PRIx32

@@ -33,7 +33,7 @@ typedef struct {
 } mutex_queue;
 
 typedef struct {
-    openqueue *queue;
+    struct openqueue *queue;
     mutex_queue *mutex_queue;
     void **payloads;
     size_t operations;
@@ -86,12 +86,12 @@ static void mutex_queue_destroy(mutex_queue *queue)
     free(queue);
 }
 
-static oq_status mutex_queue_try_push(mutex_queue *queue, void *item)
+static enum oq_status mutex_queue_try_push(mutex_queue *queue, void *item)
 {
     if (pt_mutex_lock(queue->mutex) != 0) {
         fail("mutex lock failed");
     }
-    oq_status status;
+    enum oq_status status;
     if (queue->head - queue->tail == queue->capacity) {
         status = OQ_FULL;
     } else {
@@ -105,12 +105,12 @@ static oq_status mutex_queue_try_push(mutex_queue *queue, void *item)
     return status;
 }
 
-static oq_status mutex_queue_try_pop(mutex_queue *queue, void **out_item)
+static enum oq_status mutex_queue_try_pop(mutex_queue *queue, void **out_item)
 {
     if (pt_mutex_lock(queue->mutex) != 0) {
         fail("mutex lock failed");
     }
-    oq_status status;
+    enum oq_status status;
     if (queue->head == queue->tail) {
         status = OQ_EMPTY;
     } else {
@@ -131,7 +131,7 @@ static void spsc_producer(void *argument)
         void *item = (void *)&context->payloads[i];
         size_t retries = 0;
         for (;;) {
-            oq_status status = oq_try_push(context->queue, item);
+            enum oq_status status = oq_try_push(context->queue, item);
             if (status == OQ_OK) {
                 break;
             }
@@ -154,7 +154,7 @@ static void spsc_consumer(void *argument)
         void *item = NULL;
         size_t retries = 0;
         for (;;) {
-            oq_status status = oq_try_pop(context->queue, &item);
+            enum oq_status status = oq_try_pop(context->queue, &item);
             if (status == OQ_OK) {
                 break;
             }
@@ -181,7 +181,7 @@ static void mutex_producer(void *argument)
         void *item = (void *)&context->payloads[i];
         size_t retries = 0;
         for (;;) {
-            oq_status status = mutex_queue_try_push(context->mutex_queue, item);
+            enum oq_status status = mutex_queue_try_push(context->mutex_queue, item);
             if (status == OQ_OK) {
                 break;
             }
@@ -204,7 +204,7 @@ static void mutex_consumer(void *argument)
         void *item = NULL;
         size_t retries = 0;
         for (;;) {
-            oq_status status = mutex_queue_try_pop(context->mutex_queue, &item);
+            enum oq_status status = mutex_queue_try_pop(context->mutex_queue, &item);
             if (status == OQ_OK) {
                 break;
             }
@@ -226,7 +226,7 @@ static void mutex_consumer(void *argument)
 
 static bench_result bench_spsc(size_t capacity)
 {
-    openqueue *queue = NULL;
+    struct openqueue *queue = NULL;
     if (oq_create(capacity, &queue) != OQ_OK) {
         fail("queue creation failed");
     }

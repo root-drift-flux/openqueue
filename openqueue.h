@@ -8,19 +8,19 @@ extern "C" {
 #endif
 
 /* Opaque bounded single-producer/single-consumer pointer queue. */
-typedef struct openqueue openqueue;
+struct openqueue;
 
-typedef enum {
+enum oq_status {
     OQ_OK = 0,
     OQ_EMPTY = 1,
     OQ_FULL = 2,
     OQ_INVALID_ARGUMENT = -1,
     OQ_OUT_OF_MEMORY = -2,
     OQ_CAPACITY_OVERFLOW = -3
-} oq_status;
+};
 
 /* Returns a stable string for a status value, or "unknown status". */
-const char *oq_status_string(oq_status status);
+const char *oq_status_string(enum oq_status status);
 
 /*
  * Creates a queue with the smallest power-of-two capacity greater than or
@@ -31,14 +31,14 @@ const char *oq_status_string(oq_status status);
  * overflows, and OQ_OUT_OF_MEMORY when allocation fails.
  * When out_queue is non-NULL, *out_queue is set to NULL on failure.
  */
-oq_status oq_create(size_t requested_capacity, openqueue **out_queue);
+enum oq_status oq_create(size_t requested_capacity, struct openqueue **out_queue);
 
 /*
  * Releases the queue and its slot storage. Passing NULL is allowed.
  * The queue must not be used by any producer or consumer concurrently with
  * destruction.
  */
-void oq_destroy(openqueue *queue);
+void oq_destroy(struct openqueue *queue);
 
 /*
  * Attempts to append item at the producer end. item may be NULL.
@@ -46,7 +46,7 @@ void oq_destroy(openqueue *queue);
  * and OQ_INVALID_ARGUMENT when queue is NULL.
  * Only the single producer thread may call this function.
  */
-oq_status oq_try_push(openqueue *queue, void *item);
+enum oq_status oq_try_push(struct openqueue *queue, void *item);
 
 /*
  * Attempts to remove the oldest item and store it in *out_item.
@@ -54,10 +54,10 @@ oq_status oq_try_push(openqueue *queue, void *item);
  * and OQ_INVALID_ARGUMENT when queue or out_item is NULL.
  * Only the single consumer thread may call this function.
  */
-oq_status oq_try_pop(openqueue *queue, void **out_item);
+enum oq_status oq_try_pop(struct openqueue *queue, void **out_item);
 
 /* Returns the usable slot capacity, or 0 when queue is NULL. */
-size_t oq_capacity(const openqueue *queue);
+size_t oq_capacity(const struct openqueue *queue);
 
 /*
  * Returns an approximate live element count from atomic snapshot loads.
@@ -65,7 +65,7 @@ size_t oq_capacity(const openqueue *queue);
  * with no concurrent producer or consumer, but must not be used for
  * synchronization decisions. Returns 0 when queue is NULL.
  */
-size_t oq_size(const openqueue *queue);
+size_t oq_size(const struct openqueue *queue);
 
 #ifdef __cplusplus
 }

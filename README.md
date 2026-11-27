@@ -26,24 +26,24 @@ The library is not internally synchronized. It supports exactly one producer thr
 Header: `openqueue.h`.
 
 ```c
-typedef struct openqueue openqueue;
+struct openqueue;
 
-typedef enum {
+enum oq_status {
     OQ_OK = 0,
     OQ_EMPTY = 1,
     OQ_FULL = 2,
     OQ_INVALID_ARGUMENT = -1,
     OQ_OUT_OF_MEMORY = -2,
     OQ_CAPACITY_OVERFLOW = -3
-} oq_status;
+};
 
-const char *oq_status_string(oq_status status);
-oq_status oq_create(size_t requested_capacity, openqueue **out_queue);
-void oq_destroy(openqueue *queue);
-oq_status oq_try_push(openqueue *queue, void *item);
-oq_status oq_try_pop(openqueue *queue, void **out_item);
-size_t oq_capacity(const openqueue *queue);
-size_t oq_size(const openqueue *queue);
+const char *oq_status_string(enum oq_status status);
+enum oq_status oq_create(size_t requested_capacity, struct openqueue **out_queue);
+void oq_destroy(struct openqueue *queue);
+enum oq_status oq_try_push(struct openqueue *queue, void *item);
+enum oq_status oq_try_pop(struct openqueue *queue, void **out_item);
+size_t oq_capacity(const struct openqueue *queue);
+size_t oq_size(const struct openqueue *queue);
 ```
 
 - `oq_create` rounds `requested_capacity` up to the next power of two. The requested value must be at least 2.
@@ -61,7 +61,7 @@ size_t oq_size(const openqueue *queue);
 
 int main(void)
 {
-    openqueue *queue = NULL;
+    struct openqueue *queue = NULL;
     if (oq_create(3, &queue) != OQ_OK) {
         return 1;
     }

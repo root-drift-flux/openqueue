@@ -6,7 +6,7 @@
 #ifdef OPENQUEUE_TESTING
 void oq_test_fail_allocation_after(size_t successful_allocations);
 void oq_test_allow_all_allocations(void);
-void oq_test_set_counters(openqueue *queue, size_t value);
+void oq_test_set_counters(struct openqueue *queue, size_t value);
 #endif
 
 #endif

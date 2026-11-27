@@ -2,7 +2,7 @@
 
 int main()
 {
-    openqueue *queue = nullptr;
+    struct openqueue *queue = nullptr;
     if (oq_create(7, &queue) != OQ_OK) {
         return 1;
     }

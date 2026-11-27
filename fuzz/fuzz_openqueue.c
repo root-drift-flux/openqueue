@@ -52,7 +52,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
     FUZZ_CHECK(oq_try_pop(NULL, &null_out) == OQ_INVALID_ARGUMENT);
     FUZZ_CHECK(null_out == &fuzz_payloads[0]);
 
-    openqueue *invalid_queue = NULL;
+    struct openqueue *invalid_queue = NULL;
     FUZZ_CHECK(oq_create(1, &invalid_queue) == OQ_INVALID_ARGUMENT);
     FUZZ_CHECK(invalid_queue == NULL);
 
@@ -61,7 +61,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
                                      sizeof(capacity_requests[0]))];
     size_t capacity = expected_capacity(requested);
 
-    openqueue *queue = NULL;
+    struct openqueue *queue = NULL;
     FUZZ_CHECK(oq_create(requested, &queue) == OQ_OK);
     FUZZ_CHECK(queue != NULL);
     FUZZ_CHECK(oq_capacity(queue) == capacity);
@@ -81,7 +81,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
             void *item = (op == 3 && (selector & 1u) != 0)
                              ? NULL
                              : &fuzz_payloads[selector];
-            oq_status status = oq_try_push(queue, item);
+            enum oq_status status = oq_try_push(queue, item);
             if (model_count < capacity) {
                 FUZZ_CHECK(status == OQ_OK);
                 size_t index = (model_head + model_count) % capacity;
@@ -94,7 +94,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
             unsigned char sentinel_storage = 0;
             void *sentinel = &sentinel_storage;
             void *out = sentinel;
-            oq_status status = oq_try_pop(queue, &out);
+            enum oq_status status = oq_try_pop(queue, &out);
             if (model_count == 0) {
                 FUZZ_CHECK(status == OQ_EMPTY);
                 FUZZ_CHECK(out == sentinel);
@@ -109,7 +109,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
             FUZZ_CHECK(oq_size(queue) == model_count);
             FUZZ_CHECK(oq_try_pop(queue, NULL) == OQ_INVALID_ARGUMENT);
         } else {
-            openqueue *overflow_queue = NULL;
+            struct openqueue *overflow_queue = NULL;
             FUZZ_CHECK(oq_create(SIZE_MAX, &overflow_queue) ==
                        OQ_CAPACITY_OVERFLOW);
             FUZZ_CHECK(overflow_queue == NULL);
