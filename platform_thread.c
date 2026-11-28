@@ -19,12 +19,12 @@ struct pt_mutex {
 
 static DWORD WINAPI thread_entry(LPVOID argument)
 {
-    pt_thread *thread = argument;
+    struct pt_thread *thread = argument;
     thread->fn(thread->context);
     return 0;
 }
 
-int pt_thread_start(pt_thread **out_thread, pt_thread_fn fn, void *context)
+int pt_thread_start(struct pt_thread **out_thread, pt_thread_fn fn, void *context)
 {
     if (out_thread == NULL) {
         return -1;
@@ -34,7 +34,7 @@ int pt_thread_start(pt_thread **out_thread, pt_thread_fn fn, void *context)
         return -1;
     }
 
-    pt_thread *thread = malloc(sizeof(*thread));
+    struct pt_thread *thread = malloc(sizeof(*thread));
     if (thread == NULL) {
         return -1;
     }
@@ -49,7 +49,7 @@ int pt_thread_start(pt_thread **out_thread, pt_thread_fn fn, void *context)
     return 0;
 }
 
-int pt_thread_join(pt_thread *thread)
+int pt_thread_join(struct pt_thread *thread)
 {
     if (thread == NULL) {
         return -1;
@@ -71,9 +71,9 @@ void pt_thread_yield(void)
     (void)SwitchToThread();
 }
 
-pt_mutex *pt_mutex_create(void)
+struct pt_mutex *pt_mutex_create(void)
 {
-    pt_mutex *mutex = malloc(sizeof(*mutex));
+    struct pt_mutex *mutex = malloc(sizeof(*mutex));
     if (mutex == NULL) {
         return NULL;
     }
@@ -81,7 +81,7 @@ pt_mutex *pt_mutex_create(void)
     return mutex;
 }
 
-void pt_mutex_destroy(pt_mutex *mutex)
+void pt_mutex_destroy(struct pt_mutex *mutex)
 {
     if (mutex == NULL) {
         return;
@@ -90,7 +90,7 @@ void pt_mutex_destroy(pt_mutex *mutex)
     free(mutex);
 }
 
-int pt_mutex_lock(pt_mutex *mutex)
+int pt_mutex_lock(struct pt_mutex *mutex)
 {
     if (mutex == NULL) {
         return -1;
@@ -99,7 +99,7 @@ int pt_mutex_lock(pt_mutex *mutex)
     return 0;
 }
 
-int pt_mutex_unlock(pt_mutex *mutex)
+int pt_mutex_unlock(struct pt_mutex *mutex)
 {
     if (mutex == NULL) {
         return -1;
@@ -125,12 +125,12 @@ struct pt_mutex {
 
 static void *thread_entry(void *argument)
 {
-    pt_thread *thread = argument;
+    struct pt_thread *thread = argument;
     thread->fn(thread->context);
     return NULL;
 }
 
-int pt_thread_start(pt_thread **out_thread, pt_thread_fn fn, void *context)
+int pt_thread_start(struct pt_thread **out_thread, pt_thread_fn fn, void *context)
 {
     if (out_thread == NULL) {
         return -1;
@@ -140,7 +140,7 @@ int pt_thread_start(pt_thread **out_thread, pt_thread_fn fn, void *context)
         return -1;
     }
 
-    pt_thread *thread = malloc(sizeof(*thread));
+    struct pt_thread *thread = malloc(sizeof(*thread));
     if (thread == NULL) {
         return -1;
     }
@@ -154,7 +154,7 @@ int pt_thread_start(pt_thread **out_thread, pt_thread_fn fn, void *context)
     return 0;
 }
 
-int pt_thread_join(pt_thread *thread)
+int pt_thread_join(struct pt_thread *thread)
 {
     if (thread == NULL) {
         return -1;
@@ -170,9 +170,9 @@ void pt_thread_yield(void)
     (void)sched_yield();
 }
 
-pt_mutex *pt_mutex_create(void)
+struct pt_mutex *pt_mutex_create(void)
 {
-    pt_mutex *mutex = malloc(sizeof(*mutex));
+    struct pt_mutex *mutex = malloc(sizeof(*mutex));
     if (mutex == NULL) {
         return NULL;
     }
@@ -183,7 +183,7 @@ pt_mutex *pt_mutex_create(void)
     return mutex;
 }
 
-void pt_mutex_destroy(pt_mutex *mutex)
+void pt_mutex_destroy(struct pt_mutex *mutex)
 {
     if (mutex == NULL) {
         return;
@@ -192,7 +192,7 @@ void pt_mutex_destroy(pt_mutex *mutex)
     free(mutex);
 }
 
-int pt_mutex_lock(pt_mutex *mutex)
+int pt_mutex_lock(struct pt_mutex *mutex)
 {
     if (mutex == NULL) {
         return -1;
@@ -200,7 +200,7 @@ int pt_mutex_lock(pt_mutex *mutex)
     return pthread_mutex_lock(&mutex->mutex) == 0 ? 0 : -1;
 }
 
-int pt_mutex_unlock(pt_mutex *mutex)
+int pt_mutex_unlock(struct pt_mutex *mutex)
 {
     if (mutex == NULL) {
         return -1;

@@ -30,14 +30,14 @@ static void stress_fail(const char *message, const char *file, int line)
         }                                                \
     } while (0)
 
-typedef struct {
+struct stress_context {
     struct openqueue *queue;
     void **payloads;
     size_t operations;
     uint32_t seed;
     size_t capacity;
     int null_pattern;
-} stress_context;
+};
 
 static uint32_t next_random(uint32_t *state)
 {
@@ -59,7 +59,7 @@ static uint32_t mix_seed(uint32_t base, size_t capacity, unsigned tag)
     return value;
 }
 
-static void *expected_item(const stress_context *context, size_t index)
+static void *expected_item(const struct stress_context *context, size_t index)
 {
     if (context->null_pattern && index % 3 == 0) {
         return NULL;
@@ -69,7 +69,7 @@ static void *expected_item(const stress_context *context, size_t index)
 
 static void producer_thread(void *argument)
 {
-    stress_context *context = argument;
+    struct stress_context *context = argument;
     uint32_t state = context->seed ^ UINT32_C(0xa511e9b3);
     if (state == 0) {
         state = 1;
@@ -98,7 +98,7 @@ static void producer_thread(void *argument)
 
 static void consumer_thread(void *argument)
 {
-    stress_context *context = argument;
+    struct stress_context *context = argument;
     uint32_t state = context->seed ^ UINT32_C(0x3c6ef372);
     if (state == 0) {
         state = 1;
@@ -149,7 +149,7 @@ static void run_phase(struct openqueue *queue, void **payloads, size_t operation
     active_capacity = capacity;
     active_phase = phase;
 
-    stress_context context;
+    struct stress_context context;
     context.queue = queue;
     context.payloads = payloads;
     context.operations = operations;
@@ -157,8 +157,8 @@ static void run_phase(struct openqueue *queue, void **payloads, size_t operation
     context.capacity = capacity;
     context.null_pattern = null_pattern;
 
-    pt_thread *consumer = NULL;
-    pt_thread *producer = NULL;
+    struct pt_thread *consumer = NULL;
+    struct pt_thread *producer = NULL;
     if (pt_thread_start(&consumer, consumer_thread, &context) != 0) {
         fprintf(stderr,
                 "stress test failed (seed 0x%08" PRIx32

@@ -12,33 +12,33 @@
 #define OPENQUEUE_STRINGIFY_IMPL(value) #value
 #define OPENQUEUE_STRINGIFY(value) OPENQUEUE_STRINGIFY_IMPL(value)
 
-typedef struct {
+struct bench_result {
     double seconds;
     unsigned long long operations;
     unsigned long long checksum;
-} bench_result;
+};
 
-typedef struct {
+struct benchmark {
     const char *name;
-    bench_result (*run)(void);
-} benchmark;
+    struct bench_result (*run)(void);
+};
 
-typedef struct {
+struct mutex_queue {
     void **slots;
     size_t capacity;
     size_t mask;
     size_t head;
     size_t tail;
-    pt_mutex *mutex;
-} mutex_queue;
+    struct pt_mutex *mutex;
+};
 
-typedef struct {
+struct bench_context {
     struct openqueue *queue;
-    mutex_queue *mutex_queue;
+    struct mutex_queue *mutex_queue;
     void **payloads;
     size_t operations;
     unsigned long long checksum;
-} bench_context;
+};
 
 static void fail(const char *message)
 {
@@ -64,9 +64,9 @@ static double now_seconds(void)
     return (double)ts.tv_sec + (double)ts.tv_nsec * 1e-9;
 }
 
-static mutex_queue *mutex_queue_create(size_t capacity)
+static struct mutex_queue *mutex_queue_create(size_t capacity)
 {
-    mutex_queue *queue = xmalloc(sizeof(*queue));
+    struct mutex_queue *queue = xmalloc(sizeof(*queue));
     queue->slots = (void **)xmalloc(capacity * sizeof(*queue->slots));
     queue->capacity = capacity;
     queue->mask = capacity - 1;
@@ -79,14 +79,14 @@ static mutex_queue *mutex_queue_create(size_t capacity)
     return queue;
 }
 
-static void mutex_queue_destroy(mutex_queue *queue)
+static void mutex_queue_destroy(struct mutex_queue *queue)
 {
     pt_mutex_destroy(queue->mutex);
     free((void *)queue->slots);
     free(queue);
 }
 
-static enum oq_status mutex_queue_try_push(mutex_queue *queue, void *item)
+static enum oq_status mutex_queue_try_push(struct mutex_queue *queue, void *item)
 {
     if (pt_mutex_lock(queue->mutex) != 0) {
         fail("mutex lock failed");
@@ -105,7 +105,7 @@ static enum oq_status mutex_queue_try_push(mutex_queue *queue, void *item)
     return status;
 }
 
-static enum oq_status mutex_queue_try_pop(mutex_queue *queue, void **out_item)
+static enum oq_status mutex_queue_try_pop(struct mutex_queue *queue, void **out_item)
 {
     if (pt_mutex_lock(queue->mutex) != 0) {
         fail("mutex lock failed");
@@ -126,7 +126,7 @@ static enum oq_status mutex_queue_try_pop(mutex_queue *queue, void **out_item)
 
 static void spsc_producer(void *argument)
 {
-    bench_context *context = argument;
+    struct bench_context *context = argument;
     for (size_t i = 0; i < context->operations; i++) {
         void *item = (void *)&context->payloads[i];
         size_t retries = 0;
@@ -149,7 +149,7 @@ static void spsc_producer(void *argument)
 
 static void spsc_consumer(void *argument)
 {
-    bench_context *context = argument;
+    struct bench_context *context = argument;
     for (size_t i = 0; i < context->operations; i++) {
         void *item = NULL;
         size_t retries = 0;
@@ -176,7 +176,7 @@ static void spsc_consumer(void *argument)
 
 static void mutex_producer(void *argument)
 {
-    bench_context *context = argument;
+    struct bench_context *context = argument;
     for (size_t i = 0; i < context->operations; i++) {
         void *item = (void *)&context->payloads[i];
         size_t retries = 0;
@@ -199,7 +199,7 @@ static void mutex_producer(void *argument)
 
 static void mutex_consumer(void *argument)
 {
-    bench_context *context = argument;
+    struct bench_context *context = argument;
     for (size_t i = 0; i < context->operations; i++) {
         void *item = NULL;
         size_t retries = 0;
@@ -224,7 +224,7 @@ static void mutex_consumer(void *argument)
     context->checksum = context->operations;
 }
 
-static bench_result bench_spsc(size_t capacity)
+static struct bench_result bench_spsc(size_t capacity)
 {
     struct openqueue *queue = NULL;
     if (oq_create(capacity, &queue) != OQ_OK) {
@@ -235,15 +235,15 @@ static bench_result bench_spsc(size_t capacity)
     }
     void **payloads = (void **)xmalloc(BENCH_OPERATIONS * sizeof(*payloads));
 
-    bench_context context;
+    struct bench_context context;
     context.queue = queue;
     context.mutex_queue = NULL;
     context.payloads = payloads;
     context.operations = BENCH_OPERATIONS;
     context.checksum = 0;
 
-    pt_thread *consumer = NULL;
-    pt_thread *producer = NULL;
+    struct pt_thread *consumer = NULL;
+    struct pt_thread *producer = NULL;
     double start = now_seconds();
     if (pt_thread_start(&consumer, spsc_consumer, &context) != 0) {
         fail("consumer thread creation failed");
@@ -259,23 +259,23 @@ static bench_result bench_spsc(size_t capacity)
     unsigned long long checksum = context.checksum;
     oq_destroy(queue);
     free((void *)payloads);
-    return (bench_result){ elapsed, BENCH_OPERATIONS, checksum };
+    return (struct bench_result){ elapsed, BENCH_OPERATIONS, checksum };
 }
 
-static bench_result bench_mutex(size_t capacity)
+static struct bench_result bench_mutex(size_t capacity)
 {
-    mutex_queue *queue = mutex_queue_create(capacity);
+    struct mutex_queue *queue = mutex_queue_create(capacity);
     void **payloads = (void **)xmalloc(BENCH_OPERATIONS * sizeof(*payloads));
 
-    bench_context context;
+    struct bench_context context;
     context.queue = NULL;
     context.mutex_queue = queue;
     context.payloads = payloads;
     context.operations = BENCH_OPERATIONS;
     context.checksum = 0;
 
-    pt_thread *consumer = NULL;
-    pt_thread *producer = NULL;
+    struct pt_thread *consumer = NULL;
+    struct pt_thread *producer = NULL;
     double start = now_seconds();
     if (pt_thread_start(&consumer, mutex_consumer, &context) != 0) {
         fail("consumer thread creation failed");
@@ -291,25 +291,25 @@ static bench_result bench_mutex(size_t capacity)
     unsigned long long checksum = context.checksum;
     mutex_queue_destroy(queue);
     free((void *)payloads);
-    return (bench_result){ elapsed, BENCH_OPERATIONS, checksum };
+    return (struct bench_result){ elapsed, BENCH_OPERATIONS, checksum };
 }
 
-static bench_result bench_spsc_64(void)
+static struct bench_result bench_spsc_64(void)
 {
     return bench_spsc(64);
 }
 
-static bench_result bench_mutex_64(void)
+static struct bench_result bench_mutex_64(void)
 {
     return bench_mutex(64);
 }
 
-static bench_result bench_spsc_65536(void)
+static struct bench_result bench_spsc_65536(void)
 {
     return bench_spsc(65536);
 }
 
-static bench_result bench_mutex_65536(void)
+static struct bench_result bench_mutex_65536(void)
 {
     return bench_mutex(65536);
 }
@@ -364,7 +364,7 @@ int main(int argc, char **argv)
         runs = (int)value;
     }
 
-    static const benchmark benchmarks[] = {
+    static const struct benchmark benchmarks[] = {
         { "spsc_capacity_64", bench_spsc_64 },
         { "mutex_capacity_64", bench_mutex_64 },
         { "spsc_capacity_65536", bench_spsc_65536 },
@@ -381,7 +381,7 @@ int main(int argc, char **argv)
         double times[MAX_RUNS];
         unsigned long long operations = 0;
         for (int run = 0; run < runs; run++) {
-            bench_result result = benchmarks[b].run();
+            struct bench_result result = benchmarks[b].run();
             times[run] = result.seconds;
             operations = result.operations;
         }
