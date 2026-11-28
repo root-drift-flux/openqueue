@@ -141,9 +141,9 @@ static void consumer_thread(void *argument)
     CHECK(oq_size(context->queue) == 0);
 }
 
-static void run_phase(struct openqueue *queue, void **payloads, size_t operations,
-                      uint32_t seed, size_t capacity, int null_pattern,
-                      const char *phase)
+static void run_phase(struct openqueue *queue, void **payloads,
+                      size_t operations, uint32_t seed, size_t capacity,
+                      int null_pattern, const char *phase)
 {
     active_operations = operations;
     active_capacity = capacity;

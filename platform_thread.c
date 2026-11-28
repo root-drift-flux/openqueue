@@ -24,7 +24,8 @@ static DWORD WINAPI thread_entry(LPVOID argument)
     return 0;
 }
 
-int pt_thread_start(struct pt_thread **out_thread, pt_thread_fn fn, void *context)
+int pt_thread_start(struct pt_thread **out_thread, pt_thread_fn fn,
+                    void *context)
 {
     if (out_thread == NULL) {
         return -1;
@@ -130,7 +131,8 @@ static void *thread_entry(void *argument)
     return NULL;
 }
 
-int pt_thread_start(struct pt_thread **out_thread, pt_thread_fn fn, void *context)
+int pt_thread_start(struct pt_thread **out_thread, pt_thread_fn fn,
+                    void *context)
 {
     if (out_thread == NULL) {
         return -1;

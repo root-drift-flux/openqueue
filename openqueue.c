@@ -71,7 +71,8 @@ struct openqueue {
     unsigned char consumer_padding[64];
 };
 
-static enum oq_status round_capacity(size_t requested_capacity, size_t *out_capacity)
+static enum oq_status round_capacity(size_t requested_capacity,
+                                     size_t *out_capacity)
 {
     size_t capacity = 2;
 
@@ -110,7 +111,8 @@ const char *oq_status_string(enum oq_status status)
     }
 }
 
-enum oq_status oq_create(size_t requested_capacity, struct openqueue **out_queue)
+enum oq_status oq_create(size_t requested_capacity,
+                         struct openqueue **out_queue)
 {
     if (out_queue == NULL) {
         return OQ_INVALID_ARGUMENT;

@@ -31,7 +31,8 @@ const char *oq_status_string(enum oq_status status);
  * overflows, and OQ_OUT_OF_MEMORY when allocation fails.
  * When out_queue is non-NULL, *out_queue is set to NULL on failure.
  */
-enum oq_status oq_create(size_t requested_capacity, struct openqueue **out_queue);
+enum oq_status oq_create(size_t requested_capacity,
+                         struct openqueue **out_queue);
 
 /*
  * Releases the queue and its slot storage. Passing NULL is allowed.

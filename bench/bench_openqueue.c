@@ -86,7 +86,8 @@ static void mutex_queue_destroy(struct mutex_queue *queue)
     free(queue);
 }
 
-static enum oq_status mutex_queue_try_push(struct mutex_queue *queue, void *item)
+static enum oq_status mutex_queue_try_push(struct mutex_queue *queue,
+                                           void *item)
 {
     if (pt_mutex_lock(queue->mutex) != 0) {
         fail("mutex lock failed");
@@ -105,7 +106,8 @@ static enum oq_status mutex_queue_try_push(struct mutex_queue *queue, void *item
     return status;
 }
 
-static enum oq_status mutex_queue_try_pop(struct mutex_queue *queue, void **out_item)
+static enum oq_status mutex_queue_try_pop(struct mutex_queue *queue,
+                                          void **out_item)
 {
     if (pt_mutex_lock(queue->mutex) != 0) {
         fail("mutex lock failed");
@@ -181,7 +183,8 @@ static void mutex_producer(void *argument)
         void *item = (void *)&context->payloads[i];
         size_t retries = 0;
         for (;;) {
-            enum oq_status status = mutex_queue_try_push(context->mutex_queue, item);
+            enum oq_status status =
+                mutex_queue_try_push(context->mutex_queue, item);
             if (status == OQ_OK) {
                 break;
             }
@@ -204,7 +207,8 @@ static void mutex_consumer(void *argument)
         void *item = NULL;
         size_t retries = 0;
         for (;;) {
-            enum oq_status status = mutex_queue_try_pop(context->mutex_queue, &item);
+            enum oq_status status =
+                mutex_queue_try_pop(context->mutex_queue, &item);
             if (status == OQ_OK) {
                 break;
             }
