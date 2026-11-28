@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(openqueue VERSION 1.0.0 LANGUAGES C)
+project(openqueue VERSION 2.0.0 LANGUAGES C)
 
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
