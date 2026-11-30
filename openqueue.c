@@ -47,17 +47,12 @@ static void *oq_test_malloc(size_t size)
     return oq_test_should_fail() ? NULL : malloc(size);
 }
 
-static void oq_test_free(void *ptr)
-{
-    free(ptr);
-}
-
 #define OQ_MALLOC(size) oq_test_malloc(size)
-#define OQ_FREE(ptr) oq_test_free(ptr)
 #else
 #define OQ_MALLOC(size) malloc(size)
-#define OQ_FREE(ptr) free(ptr)
 #endif
+
+#define OQ_FREE(ptr) free(ptr)
 
 struct openqueue {
     void **slots;
