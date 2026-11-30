@@ -282,7 +282,8 @@ static void test_counter_wrap_near_max(void)
         for (size_t o = 0; o < sizeof(offsets) / sizeof(offsets[0]); o++) {
             struct openqueue *queue = NULL;
             assert(oq_create(capacity, &queue) == OQ_OK);
-            oq_test_set_counters(queue, SIZE_MAX - offsets[o]);
+            oq_test_set_counters(queue, SIZE_MAX - offsets[o],
+                                 SIZE_MAX - offsets[o]);
             assert(oq_size(queue) == 0);
 
             for (size_t round = 0; round < 3; round++) {
@@ -310,6 +311,20 @@ static void test_counter_wrap_near_max(void)
             oq_destroy(queue);
         }
     }
+}
+
+static void test_push_fails_closed_when_counters_exceed_capacity(void)
+{
+    struct openqueue *queue = NULL;
+    assert(oq_create(4, &queue) == OQ_OK);
+
+    /* Inconsistent state: head ahead of tail by more than capacity. */
+    oq_test_set_counters(queue, 5, 0);
+    assert(oq_size(queue) == 4);
+    assert(oq_try_push(queue, payload(1)) == OQ_FULL);
+    assert(oq_size(queue) == 4);
+
+    oq_destroy(queue);
 }
 
 static void test_destroy_leaves_items_owned_by_caller(void)
@@ -375,7 +390,7 @@ static void test_random_model(uint32_t seed, size_t counter_start)
     struct openqueue *queue = NULL;
     REQUIRE(oq_create(MODEL_CAPACITY, &queue) == OQ_OK);
     REQUIRE(oq_capacity(queue) == MODEL_CAPACITY);
-    oq_test_set_counters(queue, counter_start);
+    oq_test_set_counters(queue, counter_start, counter_start);
 
     uint32_t state = seed;
     for (int step = 0; step < STEPS; step++) {
@@ -445,6 +460,7 @@ int main(void)
     test_single_null_item();
     test_wrap_around();
     test_counter_wrap_near_max();
+    test_push_fails_closed_when_counters_exceed_capacity();
     test_destroy_leaves_items_owned_by_caller();
     test_size_snapshot_single_thread();
 

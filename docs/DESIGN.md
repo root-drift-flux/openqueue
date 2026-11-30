@@ -51,7 +51,7 @@ Allocation makes two `malloc` calls: one for the queue header and one for the sl
 
 1. Load `head` with relaxed ordering. The producer is its only writer, so it sees its own latest value.
 2. Load `tail` with acquire ordering.
-3. If `head - tail == capacity`, return `OQ_FULL` without writing anything.
+3. If `head - tail >= capacity`, return `OQ_FULL` without writing anything. In correct use the difference never exceeds capacity, so the comparison also fails closed if the counters are inconsistent.
 4. Store `item` into `slots[head & mask]`.
 5. Store `head + 1` with release ordering. Return `OQ_OK`.
 

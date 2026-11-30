@@ -171,7 +171,8 @@ enum oq_status oq_try_push(struct openqueue *queue, void *item)
      */
     size_t head = oq_atomic_load_relaxed(&queue->head);
     size_t tail = oq_atomic_load_acquire(&queue->tail);
-    if (head - tail == queue->capacity) {
+    /* In correct use the difference never exceeds capacity; >= fails closed. */
+    if (head - tail >= queue->capacity) {
         return OQ_FULL;
     }
 
@@ -235,13 +236,13 @@ size_t oq_size(const struct openqueue *queue)
 
 #ifdef OPENQUEUE_TESTING
 /*
- * Test-only: sets both counters of an empty queue to value so tests can start
- * near SIZE_MAX. The caller must not run this concurrently with a producer or
- * consumer.
+ * Test-only: sets both counters to chosen values so tests can start near
+ * SIZE_MAX or in an inconsistent state. The caller must not run this
+ * concurrently with a producer or consumer.
  */
-void oq_test_set_counters(struct openqueue *queue, size_t value)
+void oq_test_set_counters(struct openqueue *queue, size_t head, size_t tail)
 {
-    oq_atomic_init_size(&queue->head, value);
-    oq_atomic_init_size(&queue->tail, value);
+    oq_atomic_init_size(&queue->head, head);
+    oq_atomic_init_size(&queue->tail, tail);
 }
 #endif
