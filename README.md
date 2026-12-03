@@ -15,7 +15,7 @@ A bounded single-producer/single-consumer (SPSC) pointer queue written in ISO C1
 
 ## Requirements
 
-- A hosted ISO C11 compiler with 8-bit bytes and an exact 64-bit unsigned integer type (`uint64_t`). Compilation stops with `#error` otherwise.
+- A hosted ISO C11 compiler with 8-bit bytes. Compilation stops with `#error` otherwise.
 - CMake 3.16 or newer, or GNU Make for the Makefile workflow.
 - Thread support is needed only by the stress and benchmark harnesses, which use `platform_thread.c`. The library does not need a threading library.
 

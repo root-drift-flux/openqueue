@@ -9,10 +9,6 @@
 #error "openqueue requires 8-bit bytes"
 #endif
 
-#if !defined(UINT64_MAX)
-#error "openqueue requires an exact 64-bit unsigned integer type"
-#endif
-
 #ifdef OPENQUEUE_TESTING
 static int oq_test_failure_armed;
 static size_t oq_test_successes_left;
