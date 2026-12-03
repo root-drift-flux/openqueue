@@ -56,13 +56,12 @@ int pt_thread_join(struct pt_thread *thread)
         return -1;
     }
 
-    int result = 0;
     if (WaitForSingleObject(thread->handle, INFINITE) != WAIT_OBJECT_0) {
-        result = -1;
+        /* The thread may still be running, so keep the handle and struct. */
+        return -1;
     }
-    if (!CloseHandle(thread->handle)) {
-        result = -1;
-    }
+    /* The thread has ended, so close and free even if CloseHandle fails. */
+    int result = CloseHandle(thread->handle) ? 0 : -1;
     free(thread);
     return result;
 }
@@ -162,9 +161,12 @@ int pt_thread_join(struct pt_thread *thread)
         return -1;
     }
 
-    int result = pthread_join(thread->handle, NULL) == 0 ? 0 : -1;
+    /* Only free once the thread has ended; on failure it may still run. */
+    if (pthread_join(thread->handle, NULL) != 0) {
+        return -1;
+    }
     free(thread);
-    return result;
+    return 0;
 }
 
 void pt_thread_yield(void)
