@@ -255,7 +255,9 @@ static struct bench_result bench_spsc(size_t capacity)
     if (pt_thread_start(&producer, spsc_producer, &context) != 0) {
         fail("producer thread creation failed");
     }
-    if (pt_thread_join(producer) != 0 || pt_thread_join(consumer) != 0) {
+    int producer_status = pt_thread_join(producer);
+    int consumer_status = pt_thread_join(consumer);
+    if (producer_status != 0 || consumer_status != 0) {
         fail("thread join failed");
     }
     double elapsed = now_seconds() - start;
@@ -287,7 +289,9 @@ static struct bench_result bench_mutex(size_t capacity)
     if (pt_thread_start(&producer, mutex_producer, &context) != 0) {
         fail("producer thread creation failed");
     }
-    if (pt_thread_join(producer) != 0 || pt_thread_join(consumer) != 0) {
+    int producer_status = pt_thread_join(producer);
+    int consumer_status = pt_thread_join(consumer);
+    if (producer_status != 0 || consumer_status != 0) {
         fail("thread join failed");
     }
     double elapsed = now_seconds() - start;
