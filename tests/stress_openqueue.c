@@ -141,25 +141,15 @@ static void consumer_thread(void *argument)
     CHECK(oq_size(context->queue) == 0);
 }
 
-static void run_phase(struct openqueue *queue, void **payloads,
-                      size_t operations, uint32_t seed, size_t capacity,
-                      int null_pattern, const char *phase)
+static void run_phase(struct stress_context *context, const char *phase)
 {
-    active_operations = operations;
-    active_capacity = capacity;
+    active_operations = context->operations;
+    active_capacity = context->capacity;
     active_phase = phase;
-
-    struct stress_context context;
-    context.queue = queue;
-    context.payloads = payloads;
-    context.operations = operations;
-    context.seed = seed;
-    context.capacity = capacity;
-    context.null_pattern = null_pattern;
 
     struct pt_thread *consumer = NULL;
     struct pt_thread *producer = NULL;
-    if (pt_thread_start(&consumer, consumer_thread, &context) != 0) {
+    if (pt_thread_start(&consumer, consumer_thread, context) != 0) {
         fprintf(stderr,
                 "stress test failed (seed 0x%08" PRIx32
                 ", operations %zu, capacity %zu, phase %s): could not start "
@@ -167,7 +157,7 @@ static void run_phase(struct openqueue *queue, void **payloads,
                 active_seed, active_operations, active_capacity, active_phase);
         exit(EXIT_FAILURE);
     }
-    if (pt_thread_start(&producer, producer_thread, &context) != 0) {
+    if (pt_thread_start(&producer, producer_thread, context) != 0) {
         fprintf(stderr,
                 "stress test failed (seed 0x%08" PRIx32
                 ", operations %zu, capacity %zu, phase %s): could not start "
@@ -181,10 +171,10 @@ static void run_phase(struct openqueue *queue, void **payloads,
     CHECK(producer_status == 0);
     CHECK(consumer_status == 0);
 
-    CHECK(oq_size(queue) == 0);
-    void *out = (void *)&payloads[0];
-    CHECK(oq_try_pop(queue, &out) == OQ_EMPTY);
-    CHECK(out == (void *)&payloads[0]);
+    CHECK(oq_size(context->queue) == 0);
+    void *out = (void *)&context->payloads[0];
+    CHECK(oq_try_pop(context->queue, &out) == OQ_EMPTY);
+    CHECK(out == (void *)&context->payloads[0]);
 }
 
 static int parse_seed(const char *text, uint32_t *out_seed)
@@ -256,11 +246,19 @@ int main(int argc, char **argv)
         }
         CHECK(oq_capacity(queue) == capacity);
 
-        run_phase(queue, payloads, operations, mix_seed(seed, capacity, 1),
-                  capacity, 0, "pointer");
-        size_t pattern_operations = operations / 4 + 1;
-        run_phase(queue, payloads, pattern_operations,
-                  mix_seed(seed, capacity, 2), capacity, 1, "null-pattern");
+        struct stress_context context;
+        context.queue = queue;
+        context.payloads = payloads;
+        context.operations = operations;
+        context.seed = mix_seed(seed, capacity, 1);
+        context.capacity = capacity;
+        context.null_pattern = 0;
+        run_phase(&context, "pointer");
+
+        context.operations = operations / 4 + 1;
+        context.seed = mix_seed(seed, capacity, 2);
+        context.null_pattern = 1;
+        run_phase(&context, "null-pattern");
         oq_destroy(queue);
     }
 
