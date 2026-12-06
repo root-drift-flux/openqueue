@@ -226,10 +226,11 @@ int main(int argc, char **argv)
     /* Failures report the seed given on the command line, so rerunning with
      * that seed and operation count reproduces them. */
     active_seed = seed;
+    int status = 1;
     void **payloads = (void **)malloc(operations * sizeof(*payloads));
     if (payloads == NULL) {
         fprintf(stderr, "stress test failed: out of memory\n");
-        return 1;
+        goto out;
     }
 
     static const size_t capacities[] = { 2, 4, 64, 1024 };
@@ -241,8 +242,7 @@ int main(int argc, char **argv)
                     "stress test failed (seed 0x%08" PRIx32
                     ", operations %zu, capacity %zu): queue creation failed\n",
                     seed, operations, capacity);
-            free((void *)payloads);
-            return 1;
+            goto out;
         }
         CHECK(oq_capacity(queue) == capacity);
 
@@ -262,8 +262,11 @@ int main(int argc, char **argv)
         oq_destroy(queue);
     }
 
-    free((void *)payloads);
+    status = 0;
     printf("stress test passed (seed 0x%08" PRIx32 ", operations %zu)\n", seed,
            operations);
-    return 0;
+
+out:
+    free(payloads);
+    return status;
 }
