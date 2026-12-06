@@ -126,8 +126,8 @@ enum oq_status oq_create(size_t requested_capacity,
 
     void **slots = (void **)OQ_MALLOC(capacity * sizeof(*slots));
     if (slots == NULL) {
-        OQ_FREE(queue);
-        return OQ_OUT_OF_MEMORY;
+        status = OQ_OUT_OF_MEMORY;
+        goto free_queue;
     }
 
     queue->slots = slots;
@@ -137,6 +137,10 @@ enum oq_status oq_create(size_t requested_capacity,
     oq_atomic_init_size(&queue->tail, 0);
     *out_queue = queue;
     return OQ_OK;
+
+free_queue:
+    OQ_FREE(queue);
+    return status;
 }
 
 void oq_destroy(struct openqueue *queue)
