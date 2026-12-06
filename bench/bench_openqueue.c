@@ -228,6 +228,31 @@ static void mutex_consumer(void *argument)
     context->checksum = context->operations;
 }
 
+/*
+ * Runs the consumer and producer over context and returns the elapsed
+ * seconds. Failure messages name the thread or join that failed.
+ */
+static double run_threads(struct bench_context *context,
+                          pt_thread_fn consumer_fn, pt_thread_fn producer_fn)
+{
+    struct pt_thread *consumer = NULL;
+    struct pt_thread *producer = NULL;
+
+    double start = now_seconds();
+    if (pt_thread_start(&consumer, consumer_fn, context) != 0) {
+        fail("consumer thread creation failed");
+    }
+    if (pt_thread_start(&producer, producer_fn, context) != 0) {
+        fail("producer thread creation failed");
+    }
+    int producer_status = pt_thread_join(producer);
+    int consumer_status = pt_thread_join(consumer);
+    if (producer_status != 0 || consumer_status != 0) {
+        fail("thread join failed");
+    }
+    return now_seconds() - start;
+}
+
 static struct bench_result bench_spsc(size_t capacity)
 {
     struct openqueue *queue = NULL;
@@ -246,21 +271,7 @@ static struct bench_result bench_spsc(size_t capacity)
     context.operations = BENCH_OPERATIONS;
     context.checksum = 0;
 
-    struct pt_thread *consumer = NULL;
-    struct pt_thread *producer = NULL;
-    double start = now_seconds();
-    if (pt_thread_start(&consumer, spsc_consumer, &context) != 0) {
-        fail("consumer thread creation failed");
-    }
-    if (pt_thread_start(&producer, spsc_producer, &context) != 0) {
-        fail("producer thread creation failed");
-    }
-    int producer_status = pt_thread_join(producer);
-    int consumer_status = pt_thread_join(consumer);
-    if (producer_status != 0 || consumer_status != 0) {
-        fail("thread join failed");
-    }
-    double elapsed = now_seconds() - start;
+    double elapsed = run_threads(&context, spsc_consumer, spsc_producer);
 
     unsigned long long checksum = context.checksum;
     oq_destroy(queue);
@@ -280,21 +291,7 @@ static struct bench_result bench_mutex(size_t capacity)
     context.operations = BENCH_OPERATIONS;
     context.checksum = 0;
 
-    struct pt_thread *consumer = NULL;
-    struct pt_thread *producer = NULL;
-    double start = now_seconds();
-    if (pt_thread_start(&consumer, mutex_consumer, &context) != 0) {
-        fail("consumer thread creation failed");
-    }
-    if (pt_thread_start(&producer, mutex_producer, &context) != 0) {
-        fail("producer thread creation failed");
-    }
-    int producer_status = pt_thread_join(producer);
-    int consumer_status = pt_thread_join(consumer);
-    if (producer_status != 0 || consumer_status != 0) {
-        fail("thread join failed");
-    }
-    double elapsed = now_seconds() - start;
+    double elapsed = run_threads(&context, mutex_consumer, mutex_producer);
 
     unsigned long long checksum = context.checksum;
     mutex_queue_destroy(queue);
