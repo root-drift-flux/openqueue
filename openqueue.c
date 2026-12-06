@@ -54,11 +54,13 @@ struct openqueue {
     void **slots;
     size_t capacity;
     size_t mask;
-    /* Padding separates the producer-owned and consumer-owned counters. */
+    /* Keeps head off the cache line of the immutable fields above. */
     unsigned char producer_padding[64];
     oq_atomic_size_t head;
+    /* Separates the producer-owned head from the consumer-owned tail. */
     unsigned char middle_padding[64];
     oq_atomic_size_t tail;
+    /* Keeps tail off the cache line of the next heap chunk. */
     unsigned char consumer_padding[64];
 };
 
