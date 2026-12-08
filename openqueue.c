@@ -7,7 +7,7 @@
 
 #if CHAR_BIT != 8
 #error "openqueue requires 8-bit bytes"
-#endif
+#endif /* CHAR_BIT */
 
 #ifdef OPENQUEUE_TESTING
 static int oq_test_failure_armed;
@@ -46,7 +46,7 @@ static void *oq_test_malloc(size_t size)
 #define OQ_MALLOC(size) oq_test_malloc(size)
 #else
 #define OQ_MALLOC(size) malloc(size)
-#endif
+#endif /* OPENQUEUE_TESTING */
 
 #define OQ_FREE(ptr) free(ptr)
 
@@ -242,4 +242,4 @@ void oq_test_set_counters(struct openqueue *queue, size_t head, size_t tail)
     oq_atomic_init_size(&queue->head, head);
     oq_atomic_init_size(&queue->tail, tail);
 }
-#endif
+#endif /* OPENQUEUE_TESTING */

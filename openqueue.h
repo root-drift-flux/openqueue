@@ -5,7 +5,7 @@
 
 #ifdef __cplusplus
 extern "C" {
-#endif
+#endif /* __cplusplus */
 
 /* Opaque bounded single-producer/single-consumer pointer queue. */
 struct openqueue;
@@ -70,6 +70,6 @@ size_t oq_size(const struct openqueue *queue);
 
 #ifdef __cplusplus
 }
-#endif
+#endif /* __cplusplus */
 
 #endif

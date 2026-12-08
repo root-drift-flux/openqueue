@@ -3,7 +3,7 @@
 
 #ifdef __cplusplus
 extern "C" {
-#endif
+#endif /* __cplusplus */
 
 /*
  * Small thread and mutex adapter used only by tests and benchmarks.
@@ -34,6 +34,6 @@ int pt_mutex_unlock(struct pt_mutex *mutex);
 
 #ifdef __cplusplus
 }
-#endif
+#endif /* __cplusplus */
 
 #endif

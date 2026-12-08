@@ -1,6 +1,6 @@
 #ifdef NDEBUG
 #undef NDEBUG
-#endif
+#endif /* NDEBUG */
 #include <assert.h>
 #include <inttypes.h>
 #include <stdint.h>

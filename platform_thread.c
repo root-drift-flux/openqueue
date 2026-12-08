@@ -212,4 +212,4 @@ int pt_mutex_unlock(struct pt_mutex *mutex)
     return pthread_mutex_unlock(&mutex->mutex) == 0 ? 0 : -1;
 }
 
-#endif
+#endif /* _WIN32 */

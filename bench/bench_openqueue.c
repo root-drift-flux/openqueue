@@ -336,7 +336,7 @@ static const char *compiler_description(void)
     return "GCC " __VERSION__;
 #else
     return "unknown";
-#endif
+#endif /* compiler description */
 }
 
 static const char *optimization_status(void)
@@ -347,7 +347,7 @@ static const char *optimization_status(void)
     return "disabled";
 #else
     return "not reported";
-#endif
+#endif /* optimization status */
 }
 
 int main(int argc, char **argv)

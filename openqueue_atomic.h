@@ -71,7 +71,7 @@ static __forceinline void oq_atomic_store_release(oq_atomic_size_t *object,
 {
     (void)_InterlockedExchange(object, (long)value);
 }
-#endif
+#endif /* _WIN64 */
 
 #else
 
@@ -100,6 +100,6 @@ static inline void oq_atomic_store_release(oq_atomic_size_t *object,
     atomic_store_explicit(object, value, memory_order_release);
 }
 
-#endif
+#endif /* _MSC_VER */
 
 #endif
