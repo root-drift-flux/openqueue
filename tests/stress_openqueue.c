@@ -267,6 +267,6 @@ int main(int argc, char **argv)
            operations);
 
 out:
-    free(payloads);
+    free((void *)payloads);
     return status;
 }
