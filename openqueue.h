@@ -11,12 +11,12 @@ extern "C" {
 struct openqueue;
 
 enum oq_status {
-    OQ_OK = 0,
-    OQ_EMPTY = 1,
-    OQ_FULL = 2,
-    OQ_INVALID_ARGUMENT = -1,
-    OQ_OUT_OF_MEMORY = -2,
-    OQ_CAPACITY_OVERFLOW = -3
+	OQ_OK = 0,
+	OQ_EMPTY = 1,
+	OQ_FULL = 2,
+	OQ_INVALID_ARGUMENT = -1,
+	OQ_OUT_OF_MEMORY = -2,
+	OQ_CAPACITY_OVERFLOW = -3
 };
 
 /* Returns a stable string for a status value, or "unknown status". */
@@ -32,7 +32,7 @@ const char *oq_status_string(enum oq_status status);
  * When out_queue is non-NULL, *out_queue is set to NULL on failure.
  */
 enum oq_status oq_create(size_t requested_capacity,
-                         struct openqueue **out_queue);
+			 struct openqueue **out_queue);
 
 /*
  * Releases the queue and its slot storage. Passing NULL is allowed.

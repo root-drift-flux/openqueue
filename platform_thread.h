@@ -15,8 +15,9 @@ typedef void (*pt_thread_fn)(void *context);
 
 /* Starts a thread and stores its handle. Returns 0 on success, -1 on failure.
  */
-int pt_thread_start(struct pt_thread **out_thread, pt_thread_fn fn,
-                    void *context);
+int pt_thread_start(struct pt_thread **out_thread,
+		    pt_thread_fn fn,
+		    void *context);
 
 /* Waits for a thread, releases its handle, and returns 0 on success. */
 int pt_thread_join(struct pt_thread *thread);
