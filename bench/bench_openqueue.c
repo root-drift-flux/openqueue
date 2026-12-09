@@ -218,8 +218,7 @@ static void mutex_consumer(void *argument)
  * seconds. Failure messages name the thread or join that failed.
  */
 static double run_threads(struct bench_context *context,
-			  pt_thread_fn consumer_fn,
-			  pt_thread_fn producer_fn)
+			  pt_thread_fn consumer_fn, pt_thread_fn producer_fn)
 {
 	struct pt_thread *consumer = NULL;
 	struct pt_thread *producer = NULL;
@@ -362,12 +361,8 @@ int main(int argc, char **argv)
 	printf("compiler: %s\n", compiler_description());
 	printf("optimization: %s\n", optimization_status());
 	printf("runs: %d (median)\n", runs);
-	printf("%-24s %12s %12s %12s %14s\n",
-	       "benchmark",
-	       "median_ms",
-	       "operations",
-	       "ns_per_op",
-	       "ops_per_sec");
+	printf("%-24s %12s %12s %12s %14s\n", "benchmark", "median_ms",
+	       "operations", "ns_per_op", "ops_per_sec");
 
 	for (size_t b = 0; b < sizeof(benchmarks) / sizeof(benchmarks[0]);
 	     b++) {
@@ -386,11 +381,8 @@ int main(int argc, char **argv)
 		double ops_per_sec =
 			median == 0.0 ? 0.0 : (double)operations / median;
 		printf("%-24s %12.3f %12llu %12.2f %14.0f\n",
-		       benchmarks[b].name,
-		       median * 1000.0,
-		       operations,
-		       ns_per_op,
-		       ops_per_sec);
+		       benchmarks[b].name, median * 1000.0, operations,
+		       ns_per_op, ops_per_sec);
 	}
 
 	return 0;

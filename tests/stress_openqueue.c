@@ -18,13 +18,8 @@ static void stress_fail(const char *message, const char *file, int line)
 	fprintf(stderr,
 		"stress test failed (seed 0x%08" PRIx32
 		", operations %zu, capacity %zu, phase %s): %s at %s:%d\n",
-		active_seed,
-		active_operations,
-		active_capacity,
-		active_phase,
-		message,
-		file,
-		line);
+		active_seed, active_operations, active_capacity, active_phase,
+		message, file, line);
 	exit(EXIT_FAILURE);
 }
 
@@ -127,13 +122,8 @@ static void consumer_thread(void *argument)
 				", operations %zu, capacity %zu, phase %s): "
 				"FIFO mismatch "
 				"at index %zu (expected %p, got %p)\n",
-				active_seed,
-				active_operations,
-				active_capacity,
-				active_phase,
-				i,
-				expected,
-				item);
+				active_seed, active_operations, active_capacity,
+				active_phase, i, expected, item);
 			exit(EXIT_FAILURE);
 		}
 		if ((next_random(&state) & 127u) == 0)
@@ -160,9 +150,7 @@ static void run_phase(struct stress_context *context, const char *phase)
 			", operations %zu, capacity %zu, phase %s): could not "
 			"start "
 			"consumer thread\n",
-			active_seed,
-			active_operations,
-			active_capacity,
+			active_seed, active_operations, active_capacity,
 			active_phase);
 		exit(EXIT_FAILURE);
 	}
@@ -172,9 +160,7 @@ static void run_phase(struct stress_context *context, const char *phase)
 			", operations %zu, capacity %zu, phase %s): could not "
 			"start "
 			"producer thread\n",
-			active_seed,
-			active_operations,
-			active_capacity,
+			active_seed, active_operations, active_capacity,
 			active_phase);
 		exit(EXIT_FAILURE);
 	}
@@ -236,7 +222,7 @@ int main(int argc, char **argv)
 	}
 
 	/* Failures report the seed given on the command line, so rerunning with
-     * that seed and operation count reproduces them. */
+	 * that seed and operation count reproduces them. */
 	active_seed = seed;
 	int status = 1;
 	void **payloads = (void **)malloc(operations * sizeof(*payloads));
@@ -255,9 +241,7 @@ int main(int argc, char **argv)
 				"stress test failed (seed 0x%08" PRIx32
 				", operations %zu, capacity %zu): queue "
 				"creation failed\n",
-				seed,
-				operations,
-				capacity);
+				seed, operations, capacity);
 			goto out;
 		}
 		CHECK(oq_capacity(queue) == capacity);
@@ -280,8 +264,7 @@ int main(int argc, char **argv)
 
 	status = 0;
 	printf("stress test passed (seed 0x%08" PRIx32 ", operations %zu)\n",
-	       seed,
-	       operations);
+	       seed, operations);
 
 out:
 	free((void *)payloads);

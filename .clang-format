@@ -19,11 +19,11 @@ SpaceAfterCStyleCast: false
 SpaceBeforeParens: ControlStatements
 KeepEmptyLinesAtTheStartOfBlocks: false
 MaxEmptyLinesToKeep: 1
-ReflowComments: false
+ReflowComments: true
 SortIncludes: Never
 AlignEscapedNewlines: Left
-BinPackArguments: false
-BinPackParameters: false
+BinPackArguments: true
+BinPackParameters: true
 AllowAllArgumentsOnNextLine: true
 AllowAllParametersOfDeclarationOnNextLine: true
 IndentPPDirectives: None

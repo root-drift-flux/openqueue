@@ -24,8 +24,7 @@ static DWORD WINAPI thread_entry(LPVOID argument)
 	return 0;
 }
 
-int pt_thread_start(struct pt_thread **out_thread,
-		    pt_thread_fn fn,
+int pt_thread_start(struct pt_thread **out_thread, pt_thread_fn fn,
 		    void *context)
 {
 	if (out_thread == NULL)
@@ -54,7 +53,8 @@ int pt_thread_join(struct pt_thread *thread)
 		return -1;
 
 	if (WaitForSingleObject(thread->handle, INFINITE) != WAIT_OBJECT_0) {
-		/* The thread may still be running, so keep the handle and struct. */
+		/* The thread may still be running, so keep the handle and
+		 * struct. */
 		return -1;
 	}
 	/* The thread has ended, so close and free even if CloseHandle fails. */
@@ -123,8 +123,7 @@ static void *thread_entry(void *argument)
 	return NULL;
 }
 
-int pt_thread_start(struct pt_thread **out_thread,
-		    pt_thread_fn fn,
+int pt_thread_start(struct pt_thread **out_thread, pt_thread_fn fn,
 		    void *context)
 {
 	if (out_thread == NULL)

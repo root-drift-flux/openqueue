@@ -152,14 +152,16 @@ enum oq_status oq_try_push(struct openqueue *queue, void *item)
 		return OQ_INVALID_ARGUMENT;
 
 	/*
-     * The producer is the only writer of head. Load it atomically so the
-     * consumer's concurrent snapshot loads do not race with it. Reading tail
-     * with acquire ordering pairs with the consumer's release store and
-     * guarantees the consumer has finished reading the slot before reuse.
-     */
+	 * The producer is the only writer of head. Load it atomically so the
+	 * consumer's concurrent snapshot loads do not race with it. Reading
+	 * tail with acquire ordering pairs with the consumer's release store
+	 * and guarantees the consumer has finished reading the slot before
+	 * reuse.
+	 */
 	size_t head = oq_atomic_load_relaxed(&queue->head);
 	size_t tail = oq_atomic_load_acquire(&queue->tail);
-	/* In correct use the difference never exceeds capacity; >= fails closed. */
+	/* In correct use the difference never exceeds capacity; >= fails
+	 * closed. */
 	if (head - tail >= queue->capacity)
 		return OQ_FULL;
 
@@ -175,10 +177,10 @@ enum oq_status oq_try_pop(struct openqueue *queue, void **out_item)
 		return OQ_INVALID_ARGUMENT;
 
 	/*
-     * The consumer is the only writer of tail. The acquire load of head pairs
-     * with the producer's release store and makes the slot contents visible
-     * before they are read.
-     */
+	 * The consumer is the only writer of tail. The acquire load of head
+	 * pairs with the producer's release store and makes the slot contents
+	 * visible before they are read.
+	 */
 	size_t tail = oq_atomic_load_relaxed(&queue->tail);
 	size_t head = oq_atomic_load_acquire(&queue->head);
 	if (head == tail)
@@ -204,10 +206,10 @@ size_t oq_size(const struct openqueue *queue)
 		return 0;
 
 	/*
-     * The two loads are not one atomic snapshot. Load tail before head so a
-     * concurrent run normally yields a nonnegative difference; clamp stale
-     * combinations to the queue capacity.
-     */
+	 * The two loads are not one atomic snapshot. Load tail before head so a
+	 * concurrent run normally yields a nonnegative difference; clamp stale
+	 * combinations to the queue capacity.
+	 */
 	size_t tail = oq_atomic_load_relaxed(&queue->tail);
 	size_t head = oq_atomic_load_relaxed(&queue->head);
 	size_t size = head - tail;

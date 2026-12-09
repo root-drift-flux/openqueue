@@ -10,29 +10,16 @@
 static unsigned char fuzz_payloads[256];
 
 static const size_t capacity_requests[] = {
-	2,
-	3,
-	4,
-	5,
-	7,
-	8,
-	63,
-	64,
-	65,
-	127,
-	128,
+	2, 3, 4, 5, 7, 8, 63, 64, 65, 127, 128,
 };
 
-#define FUZZ_CHECK(condition)                                       \
-	do {                                                        \
-		if (!(condition)) {                                 \
-			fprintf(stderr,                             \
-				"fuzz check failed: %s at %s:%d\n", \
-				#condition,                         \
-				__FILE__,                           \
-				__LINE__);                          \
-			abort();                                    \
-		}                                                   \
+#define FUZZ_CHECK(condition)                                               \
+	do {                                                                \
+		if (!(condition)) {                                         \
+			fprintf(stderr, "fuzz check failed: %s at %s:%d\n", \
+				#condition, __FILE__, __LINE__);            \
+			abort();                                            \
+		}                                                           \
 	} while (0)
 
 static size_t expected_capacity(size_t requested)
@@ -82,8 +69,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 	size_t position = 1;
 
 	for (size_t operation = 0;
-	     position < size && operation < FUZZ_MAX_OPERATIONS;
-	     operation++) {
+	     position < size && operation < FUZZ_MAX_OPERATIONS; operation++) {
 		unsigned op = (unsigned)(take_byte(data, size, &position) % 8u);
 
 		if (op < 4) {

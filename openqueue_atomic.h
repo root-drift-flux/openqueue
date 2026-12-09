@@ -27,15 +27,15 @@ static __forceinline void oq_atomic_init_size(oq_atomic_size_t *object,
 static __forceinline size_t
 oq_atomic_load_relaxed(const oq_atomic_size_t *object)
 {
-	return (size_t)_InterlockedCompareExchange64(
-		(volatile __int64 *)object, 0, 0);
+	return (size_t)_InterlockedCompareExchange64((volatile __int64 *)object,
+						     0, 0);
 }
 
 static __forceinline size_t
 oq_atomic_load_acquire(const oq_atomic_size_t *object)
 {
-	return (size_t)_InterlockedCompareExchange64(
-		(volatile __int64 *)object, 0, 0);
+	return (size_t)_InterlockedCompareExchange64((volatile __int64 *)object,
+						     0, 0);
 }
 
 static __forceinline void oq_atomic_store_release(oq_atomic_size_t *object,
@@ -57,15 +57,15 @@ static __forceinline void oq_atomic_init_size(oq_atomic_size_t *object,
 static __forceinline size_t
 oq_atomic_load_relaxed(const oq_atomic_size_t *object)
 {
-	return (size_t)_InterlockedCompareExchange(
-		(volatile long *)object, 0, 0);
+	return (size_t)_InterlockedCompareExchange((volatile long *)object, 0,
+						   0);
 }
 
 static __forceinline size_t
 oq_atomic_load_acquire(const oq_atomic_size_t *object)
 {
-	return (size_t)_InterlockedCompareExchange(
-		(volatile long *)object, 0, 0);
+	return (size_t)_InterlockedCompareExchange((volatile long *)object, 0,
+						   0);
 }
 
 static __forceinline void oq_atomic_store_release(oq_atomic_size_t *object,

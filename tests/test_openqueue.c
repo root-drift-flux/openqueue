@@ -12,18 +12,15 @@
 
 static uint32_t current_seed;
 
-#define REQUIRE(condition)                                            \
-	do {                                                          \
-		if (!(condition)) {                                   \
-			fprintf(stderr,                               \
-				"unit test failed (seed 0x%08" PRIx32 \
-				"): %s at %s:%d\n",                   \
-				current_seed,                         \
-				#condition,                           \
-				__FILE__,                             \
-				__LINE__);                            \
-			abort();                                      \
-		}                                                     \
+#define REQUIRE(condition)                                                     \
+	do {                                                                   \
+		if (!(condition)) {                                            \
+			fprintf(stderr,                                        \
+				"unit test failed (seed 0x%08" PRIx32          \
+				"): %s at %s:%d\n",                            \
+				current_seed, #condition, __FILE__, __LINE__); \
+			abort();                                               \
+		}                                                              \
 	} while (0)
 
 static unsigned char payloads[128];
@@ -92,18 +89,9 @@ static void test_capacity_rounding(void)
 		size_t requested;
 		size_t actual;
 	} cases[] = {
-		{2, 2},
-		{3, 4},
-		{4, 4},
-		{5, 8},
-		{63, 64},
-		{64, 64},
-		{65, 128},
-		{127, 128},
-		{128, 128},
-		{129, 256},
-		{1024, 1024},
-		{1025, 2048},
+		{2, 2},	    {3, 4},	{4, 4},	      {5, 8},
+		{63, 64},   {64, 64},	{65, 128},    {127, 128},
+		{128, 128}, {129, 256}, {1024, 1024}, {1025, 2048},
 	};
 
 	for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
@@ -293,15 +281,15 @@ static void test_counter_wrap_near_max(void)
 	for (size_t c = 0; c < sizeof(capacities) / sizeof(capacities[0]);
 	     c++) {
 		size_t capacity = capacities[c];
-		/* Each offset is below capacity, so the counters cross SIZE_MAX. */
+		/* Each offset is below capacity, so the counters cross
+		 * SIZE_MAX. */
 		size_t offsets[] = {0, 1, capacity / 2, capacity - 1};
 
 		for (size_t o = 0; o < sizeof(offsets) / sizeof(offsets[0]);
 		     o++) {
 			struct openqueue *queue = NULL;
 			assert(oq_create(capacity, &queue) == OQ_OK);
-			oq_test_set_counters(queue,
-					     SIZE_MAX - offsets[o],
+			oq_test_set_counters(queue, SIZE_MAX - offsets[o],
 					     SIZE_MAX - offsets[o]);
 			assert(oq_size(queue) == 0);
 
@@ -367,10 +355,10 @@ static void test_destroy_leaves_items_owned_by_caller(void)
 	oq_destroy(queue);
 
 	/*
-     * The queue never owns the items, so destroy must not free them. If it
-     * did, these reads and the free below are use-after-free or double-free
-     * errors under AddressSanitizer or Valgrind.
-     */
+	 * The queue never owns the items, so destroy must not free them. If it
+	 * did, these reads and the free below are use-after-free or double-free
+	 * errors under AddressSanitizer or Valgrind.
+	 */
 	assert(*first == 11 && *second == 22);
 	free(first);
 	free(second);
@@ -463,8 +451,7 @@ static void test_random_model(uint32_t seed, size_t counter_start)
 		REQUIRE(out == model[0]);
 		model_count--;
 		if (model_count > 0) {
-			memmove((void *)&model[0],
-				(const void *)&model[1],
+			memmove((void *)&model[0], (const void *)&model[1],
 				model_count * sizeof(model[0]));
 		}
 	}
@@ -491,10 +478,9 @@ int main(void)
 	test_destroy_leaves_items_owned_by_caller();
 	test_size_snapshot_single_thread();
 
-	static const uint32_t seeds[] = {UINT32_C(0x6d2b79f5),
-					 UINT32_C(0x1b873593),
-					 UINT32_C(0x85ebca6b),
-					 UINT32_C(0x9e3779b9)};
+	static const uint32_t seeds[] = {
+		UINT32_C(0x6d2b79f5), UINT32_C(0x1b873593),
+		UINT32_C(0x85ebca6b), UINT32_C(0x9e3779b9)};
 	static const size_t counter_starts[] = {0, SIZE_MAX - 7};
 	for (size_t i = 0; i < sizeof(seeds) / sizeof(seeds[0]); i++) {
 		for (size_t s = 0;
