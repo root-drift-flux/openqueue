@@ -1,6 +1,7 @@
 #include <limits.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "openqueue.h"
 #include "openqueue_atomic.h"
@@ -124,6 +125,7 @@ enum oq_status oq_create(size_t requested_capacity,
 		status = OQ_OUT_OF_MEMORY;
 		goto free_queue;
 	}
+	memset((void *)slots, 0, capacity * sizeof(*slots));
 
 	queue->slots = slots;
 	queue->capacity = capacity;
@@ -187,6 +189,7 @@ enum oq_status oq_try_pop(struct openqueue *queue, void **out_item)
 		return OQ_EMPTY;
 
 	void *item = queue->slots[tail & queue->mask];
+	queue->slots[tail & queue->mask] = NULL;
 	*out_item = item;
 	/* Release the slot only after its value has been copied out. */
 	oq_atomic_store_release(&queue->tail, tail + 1);
@@ -228,5 +231,13 @@ void oq_test_set_counters(struct openqueue *queue, size_t head, size_t tail)
 {
 	oq_atomic_init_size(&queue->head, head);
 	oq_atomic_init_size(&queue->tail, tail);
+}
+
+/* Test-only: returns the raw slot value for single-threaded checks. */
+void *oq_test_slot(const struct openqueue *queue, size_t index)
+{
+	if (queue == NULL)
+		return NULL;
+	return queue->slots[index & queue->mask];
 }
 #endif /* OPENQUEUE_TESTING */

@@ -5,6 +5,8 @@
 #if defined(_WIN32)
 
 #define WIN32_LEAN_AND_MEAN
+#include <process.h>
+#include <stdint.h>
 #include <windows.h>
 
 struct pt_thread {
@@ -17,7 +19,7 @@ struct pt_mutex {
 	CRITICAL_SECTION section;
 };
 
-static DWORD WINAPI thread_entry(LPVOID argument)
+static unsigned __stdcall thread_entry(void *argument)
 {
 	struct pt_thread *thread = argument;
 	thread->fn(thread->context);

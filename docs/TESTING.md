@@ -18,6 +18,7 @@ The unit test includes `openqueue_internal.h`, is built with `NDEBUG` undefined,
 - Ring wraparound for capacities 2, 4, and 64 over many rounds
 - Counter wraparound: a test-only hook sets the counters to chosen values, and the wrap test sets both to `SIZE_MAX - k`, with `k` set to 0, 1, capacity / 2, and capacity - 1. For capacities 2, 4, and 64, three fill and drain rounds check FIFO order, `OQ_FULL`, `OQ_EMPTY`, and `oq_size` at each step across the wrap. The hook is compiled only with `OPENQUEUE_TESTING`, so it is absent from the library.
 - Fail-closed push: the hook sets head ahead of tail by more than capacity, an inconsistent state, and `oq_try_push` must return `OQ_FULL` while `oq_size` stays clamped.
+- Popped slots are cleared: the test-only slot hook checks that a slot starts NULL, holds the pushed item, and is NULL again after pop.
 - Destroy leaves caller-owned items alone. The check reads each item after `oq_destroy` and then frees it itself, so a queue that freed an item is reported as a use-after-free or double free only under AddressSanitizer or Valgrind, not by a plain build.
 - `oq_size` after each operation in a single-threaded sequence
 - A seeded reference-model test with a 64-slot model and 20,000 steps per seed, run for four seeds, each from counter value 0 and from `SIZE_MAX - 7`

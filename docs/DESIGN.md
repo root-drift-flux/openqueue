@@ -60,7 +60,7 @@ Allocation makes two `malloc` calls: one for the queue header and one for the sl
 1. Load `tail` with relaxed ordering. The consumer is its only writer.
 2. Load `head` with acquire ordering.
 3. If `head == tail`, return `OQ_EMPTY` without writing `*out_item`.
-4. Read `slots[tail & mask]` and write it to `*out_item`.
+4. Read `slots[tail & mask]` into a local, clear the slot to `NULL`, and write the local to `*out_item`. The clear happens before the tail store so the producer never sees a stale pointer and a popped item is not retained in queue memory.
 5. Store `tail + 1` with release ordering. Return `OQ_OK`.
 
 Neither operation allocates or takes a lock. Each does a bounded amount of work.

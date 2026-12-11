@@ -33,9 +33,11 @@ static void *payload(size_t index)
 /* Builds an out-of-range status value without casting an invalid enum. */
 static enum oq_status unknown_status(void)
 {
-	unsigned value = 99;
+	unsigned char raw[sizeof(enum oq_status)] = {0};
 	enum oq_status status = OQ_OK;
-	memcpy(&status, &value, sizeof(status));
+
+	raw[0] = 0x63;
+	memcpy(&status, raw, sizeof(status));
 	return status;
 }
 
@@ -340,6 +342,23 @@ static void test_push_fails_closed_when_counters_exceed_capacity(void)
 	oq_destroy(queue);
 }
 
+static void test_popped_slots_do_not_retain_pointers(void)
+{
+	struct openqueue *queue = NULL;
+	int item = 5;
+
+	assert(oq_create(4, &queue) == OQ_OK);
+	assert(oq_test_slot(queue, 0) == NULL);
+	assert(oq_test_slot(queue, 1) == NULL);
+	assert(oq_try_push(queue, &item) == OQ_OK);
+	assert(oq_test_slot(queue, 0) == &item);
+	void *out = NULL;
+	assert(oq_try_pop(queue, &out) == OQ_OK);
+	assert(out == &item);
+	assert(oq_test_slot(queue, 0) == NULL);
+	oq_destroy(queue);
+}
+
 static void test_destroy_leaves_items_owned_by_caller(void)
 {
 	int *first = malloc(sizeof(*first));
@@ -475,6 +494,7 @@ int main(void)
 	test_wrap_around();
 	test_counter_wrap_near_max();
 	test_push_fails_closed_when_counters_exceed_capacity();
+	test_popped_slots_do_not_retain_pointers();
 	test_destroy_leaves_items_owned_by_caller();
 	test_size_snapshot_single_thread();
 
