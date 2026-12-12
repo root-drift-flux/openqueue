@@ -40,7 +40,8 @@ int pt_thread_start(struct pt_thread **out_thread, pt_thread_fn fn,
 		return -1;
 	thread->fn = fn;
 	thread->context = context;
-	thread->handle = CreateThread(NULL, 0, thread_entry, thread, 0, NULL);
+	thread->handle =
+		(HANDLE)_beginthreadex(NULL, 0, thread_entry, thread, 0, NULL);
 	if (thread->handle == NULL) {
 		free(thread);
 		return -1;
