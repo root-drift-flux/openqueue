@@ -1,7 +1,6 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <time.h>
 
 #include "openqueue.h"
 #include "platform_thread.h"
@@ -52,14 +51,6 @@ static void *xmalloc(size_t size)
 	if (ptr == NULL)
 		fail("out of memory");
 	return ptr;
-}
-
-static double now_seconds(void)
-{
-	struct timespec ts;
-	if (timespec_get(&ts, TIME_UTC) != TIME_UTC)
-		fail("timespec_get failed");
-	return (double)ts.tv_sec + (double)ts.tv_nsec * 1e-9;
 }
 
 static struct mutex_queue *mutex_queue_create(size_t capacity)
@@ -223,7 +214,7 @@ static double run_threads(struct bench_context *context,
 	struct pt_thread *consumer = NULL;
 	struct pt_thread *producer = NULL;
 
-	double start = now_seconds();
+	double start = pt_monotonic_seconds();
 	if (pt_thread_start(&consumer, consumer_fn, context) != 0)
 		fail("consumer thread creation failed");
 	if (pt_thread_start(&producer, producer_fn, context) != 0)
@@ -232,7 +223,7 @@ static double run_threads(struct bench_context *context,
 	int consumer_status = pt_thread_join(consumer);
 	if (producer_status != 0 || consumer_status != 0)
 		fail("thread join failed");
-	return now_seconds() - start;
+	return pt_monotonic_seconds() - start;
 }
 
 static struct bench_result bench_spsc(size_t capacity)
