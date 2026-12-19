@@ -32,6 +32,10 @@ void pt_mutex_destroy(struct pt_mutex *mutex);
 int pt_mutex_lock(struct pt_mutex *mutex);
 int pt_mutex_unlock(struct pt_mutex *mutex);
 
+/* Returns a monotonic clock reading in seconds. Aborts if the clock cannot
+ * be read. */
+double pt_monotonic_seconds(void);
+
 #ifdef __cplusplus
 }
 #endif /* __cplusplus */

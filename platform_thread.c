@@ -1,3 +1,7 @@
+#if !defined(_WIN32) && !defined(_POSIX_C_SOURCE)
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #include <stdlib.h>
 
 #include "platform_thread.h"
@@ -71,6 +75,17 @@ void pt_thread_yield(void)
 	(void)SwitchToThread();
 }
 
+double pt_monotonic_seconds(void)
+{
+	LARGE_INTEGER counter;
+	LARGE_INTEGER frequency;
+
+	if (!QueryPerformanceCounter(&counter) ||
+	    !QueryPerformanceFrequency(&frequency))
+		abort();
+	return (double)counter.QuadPart / (double)frequency.QuadPart;
+}
+
 struct pt_mutex *pt_mutex_create(void)
 {
 	struct pt_mutex *mutex = malloc(sizeof(*mutex));
@@ -108,6 +123,7 @@ int pt_mutex_unlock(struct pt_mutex *mutex)
 
 #include <pthread.h>
 #include <sched.h>
+#include <time.h>
 
 struct pt_thread {
 	pthread_t handle;
@@ -163,6 +179,15 @@ int pt_thread_join(struct pt_thread *thread)
 void pt_thread_yield(void)
 {
 	(void)sched_yield();
+}
+
+double pt_monotonic_seconds(void)
+{
+	struct timespec ts;
+
+	if (clock_gettime(CLOCK_MONOTONIC, &ts) != 0)
+		abort();
+	return (double)ts.tv_sec + (double)ts.tv_nsec * 1e-9;
 }
 
 struct pt_mutex *pt_mutex_create(void)
