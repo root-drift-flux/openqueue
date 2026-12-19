@@ -153,6 +153,11 @@ With Make:
 - Capacity is fixed at creation and cannot be resized.
 - Windows (MSVC), macOS (Clang), 32-bit Linux, and the Clang ThreadSanitizer job are verified by CI, not on the development machine. Local verification covers GCC and Clang on Linux.
 
+## Needs improvement
+
+- The benchmark uses `timespec_get(TIME_UTC)` (wall clock) rather than a monotonic clock; an NTP step can skew a sample, though the median reduces this.
+- Join failure and Windows close failure paths in the test-only thread adapter cannot be forced by tests; the Windows path is compiled and run only by CI.
+
 ## License
 
 This project is released into the public domain under the Unlicense. See [LICENSE](LICENSE).
