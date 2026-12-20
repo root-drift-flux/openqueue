@@ -1,5 +1,6 @@
 #if !defined(_WIN32) && !defined(_POSIX_C_SOURCE)
-#define _POSIX_C_SOURCE 200809L
+/* POSIX tells applications to define this to select POSIX headers. */
+#define _POSIX_C_SOURCE 200809L /* NOLINT */
 #endif
 
 #include <stdlib.h>
