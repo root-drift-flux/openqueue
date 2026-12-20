@@ -224,6 +224,7 @@ int main(int argc, char **argv)
 	/* Failures report the seed given on the command line, so rerunning with
 	 * that seed and operation count reproduces them. */
 	active_seed = seed;
+	double clock_start = pt_monotonic_seconds();
 	int status = 1;
 	void **payloads = (void **)malloc(operations * sizeof(*payloads));
 	if (payloads == NULL) {
@@ -261,6 +262,8 @@ int main(int argc, char **argv)
 		run_phase(&context, "null-pattern");
 		oq_destroy(queue);
 	}
+
+	CHECK(pt_monotonic_seconds() >= clock_start);
 
 	status = 0;
 	printf("stress test passed (seed 0x%08" PRIx32 ", operations %zu)\n",
