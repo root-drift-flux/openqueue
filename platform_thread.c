@@ -1,7 +1,9 @@
+/* NOLINTBEGIN(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp) */
 #if !defined(_WIN32) && !defined(_POSIX_C_SOURCE)
 /* POSIX tells applications to define this to select POSIX headers. */
-#define _POSIX_C_SOURCE 200809L /* NOLINT */
+#define _POSIX_C_SOURCE 200809L
 #endif
+/* NOLINTEND(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp) */
 
 #include <stdlib.h>
 
