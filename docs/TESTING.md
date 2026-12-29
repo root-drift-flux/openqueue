@@ -104,7 +104,7 @@ Environment: Intel Core Ultra 7 256V, Linux 6.18.48-gentoo-llvm (musl), GCC 15.3
 | `make memcheck` | 0 errors, all heap blocks freed |
 | `make stress` | Passes with seed `0x9e3779b9` and 1,000,000 operations |
 | `make tsan` (GCC) | Passes with 100,000 operations |
-| `make fuzz FUZZ_TIME=10` | Clang ASan and UBSan, 1,183,084 runs, no failures |
+| `make fuzz FUZZ_TIME=10` | Clang ASan and UBSan, short smoke run, no failures |
 | `make format-check` | Passes |
 | `make tidy` | Passes |
 | CMake GCC Release, tests, stress, benchmarks, warnings as errors | All 4 CTest entries pass |
@@ -135,7 +135,7 @@ The workflow in `.github/workflows/ci.yml` runs:
 - `thread-sanitizer`: Ubuntu Clang, TSan, `ctest -R "openqueue_(unit|stress)"`. This job never includes ASan.
 - `coverage`: Ubuntu GCC, `--coverage -O0`, stress enabled, exact `.gcno` counts, `.gcov` reports uploaded as an artifact.
 - `quality`: `make format-check`, `make tidy`, and `make werror`.
-- `fuzzing`: `make fuzz FUZZ_CC=clang FUZZ_TIME=5`.
+- `fuzzing`: `make fuzz FUZZ_CC=clang FUZZ_TIME=60`.
 - `package-consumer`: installs the library and builds and runs the C and C++ consumers.
 - `linux-32-bit`: Ubuntu `gcc-multilib`, `-m32`, tests and stress.
 

@@ -136,7 +136,7 @@ With Make:
 - `thread-sanitizer`: Ubuntu Clang with ThreadSanitizer, running the unit and stress tests. ASan is not combined with it.
 - `coverage`: Ubuntu GCC with `--coverage`, exact `.gcno` count checks, and uploaded `.gcov` reports
 - `quality`: `make format-check`, `make tidy`, and `make werror`
-- `fuzzing`: a 5-second libFuzzer run over the committed corpus
+- `fuzzing`: a 60-second libFuzzer run over the committed corpus
 - `package-consumer`: installs the package and builds and runs the C and C++ consumers
 - `linux-32-bit`: `-m32` build and tests on Ubuntu
 
